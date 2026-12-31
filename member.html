@@ -113,6 +113,16 @@ body{padding:0;background:#f3f7f6;font-family:'Hind Siliguri','Noto Sans Bengali
 @media(max-width:850px){.tabs{visibility:hidden;pointer-events:none;will-change:transform}.sidebar-backdrop{visibility:hidden}.sidebar-backdrop{z-index:1190}body.sidebar-open .tabs{visibility:visible;pointer-events:auto}body.sidebar-open .sidebar-backdrop{visibility:visible}}
 @media(max-width:520px){.dashboard-clock{min-width:105px;padding:6px 9px}.dashboard-clock strong{font-size:1rem}.header-bar{gap:8px}.header-bar h1{flex:1;min-width:140px}}
 
+/* সদস্য ড্যাশবোর্ডের আইকনভিত্তিক ফিচার গ্রিড */
+.member-feature-launcher{margin:0 0 22px;padding:18px;background:rgba(255,255,255,.94);border:1px solid #e4eade;border-radius:17px;box-shadow:0 8px 24px rgba(25,68,46,.055)}
+.member-feature-heading{display:flex;align-items:center;gap:9px;margin:0 0 14px;color:#174e39;font-size:1.15rem}
+.member-feature-heading i{color:#c49a45}
+.member-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.member-feature-card{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:13px 8px;border:1px solid #e6e8dc;border-radius:14px;background:linear-gradient(145deg,#fff,#faf8f0);color:#174e39;font:inherit;font-weight:700;text-align:center;box-shadow:0 3px 12px rgba(27,67,46,.04);transition:transform .18s,border-color .18s,box-shadow .18s}
+.member-feature-card i{font-size:1.55rem;color:#b58a37}
+.member-feature-card span{font-size:.88rem;line-height:1.35}
+.member-feature-card:hover{transform:translateY(-2px);border-color:#c49a45;box-shadow:0 8px 18px rgba(27,67,46,.1)}
+@media(max-width:420px){.member-feature-grid{gap:8px}.member-feature-card{min-height:96px;padding:10px 5px}.member-feature-card i{font-size:1.35rem}.member-feature-card span{font-size:.78rem}}
 /* প্রশাসনিক পেন্ডিং নোটিফিকেশন */
 .admin-notification-wrap{position:relative;display:inline-flex;align-items:center}
 .admin-notification-bell{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px solid #d6e5dd;border-radius:11px;background:#fff;color:#145a45;padding:9px 12px;font:inherit;font-weight:700;box-shadow:0 3px 10px rgba(19,68,53,.05)}
@@ -1587,6 +1597,14 @@ async function loadAuditLogs() {
     b.dataset.tab=id;b.innerHTML='<i class="fas '+ico+'"></i> '+label;
     nav.appendChild(b);
   });
+  const memberLauncher=document.createElement('section');
+  memberLauncher.id='memberFeatureLauncher';
+  memberLauncher.className='member-feature-launcher';
+  memberLauncher.innerHTML='<h2 class="member-feature-heading"><i class="fas fa-th-large"></i> সকল ফিচার</h2><div class="member-feature-grid">'+[
+    ['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
+  ].map(([tab,ico,label])=>'<button type="button" class="member-feature-card" data-open-tab="'+tab+'" aria-label="'+label+'"><i class="fas '+ico+'"></i><span>'+label+'</span></button>').join('')+'</div>';
+  document.getElementById('panel-home')?.prepend(memberLauncher);
+  memberLauncher.querySelectorAll('[data-open-tab]').forEach(card=>card.addEventListener('click',()=>document.querySelector('#dashboardSidebar [data-tab="'+card.dataset.openTab+'"]')?.click()));
   const panels=[
     ['member-matches','<div class="section-title"><i class="fas fa-wand-magic-sparkles"></i> আপনার পছন্দের সঙ্গে মিল থাকা প্রার্থী</div><p class="text-muted">বয়স, এলাকা, শিক্ষা, বৈবাহিক অবস্থা ও ভেরিফিকেশন বিবেচনায় মিলের স্কোর দেখানো হবে।</p><button class="btn btn-secondary mb-2" onclick="loadSmartMatches()">রিফ্রেশ</button><div id="smartMatchesList">লোড হচ্ছে...</div>'],
     ['member-compare','<div class="section-title"><i class="fas fa-scale-balanced"></i> বায়োডাটা তুলনা</div><p class="text-muted">স্মার্ট ম্যাচিং বা প্রার্থী তালিকা থেকে সর্বোচ্চ ৩টি প্রোফাইল তুলনার জন্য নির্বাচন করুন।</p><div id="compareSelection" class="alert alert-info">এখনো কোনো প্রোফাইল নির্বাচন করা হয়নি।</div><div id="compareResults"></div>'],
