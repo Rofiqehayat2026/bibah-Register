@@ -78,7 +78,7 @@
 .admin-person-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .admin-person-head .id-short{font-size:.75rem;overflow-wrap:anywhere;color:#71838b}
 .admin-perm-summary{font-size:.82rem;color:#58727d;margin-top:5px}
-.admin-print-btn{background:#176b51;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.86rem}
+.admin-biodata-table-wrap{width:100%;overflow-x:auto;border:1px solid #dce6df;border-radius:13px;background:#fff;-webkit-overflow-scrolling:touch}.admin-biodata-table{width:100%;min-width:680px;border-collapse:collapse;line-height:1.5;font-size:.94rem}.admin-biodata-table th,.admin-biodata-table td{padding:12px 13px;text-align:left;vertical-align:middle;border-bottom:1px solid #e4ebe6;white-space:normal}.admin-biodata-table th{background:#edf4ee;color:#205b46;font-weight:800}.admin-biodata-table tbody tr:last-child td{border-bottom:0}.admin-biodata-table tbody tr:hover{background:#fafcf9}.admin-biodata-table .admin-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0}.admin-biodata-table .admin-actions button{white-space:nowrap}.admin-biodata-table .biodata-row-details{margin-top:8px;min-width:230px;max-width:420px}.admin-biodata-table .biodata-row-details summary{cursor:pointer;color:#205b46;font-weight:700}.admin-biodata-table .biodata-row-details .preview-row{line-height:1.5;padding:5px 0;border-bottom:1px solid #edf0ed}@media(max-width:600px){.admin-biodata-table{font-size:.88rem}.admin-biodata-table th,.admin-biodata-table td{padding:10px}.admin-biodata-table-wrap:after{content:'প্রয়োজনে টেবিলটি ডানে-বামে সরান';display:block;padding:7px 10px;color:#66766d;font-size:.76rem;background:#f8faf8}}.admin-print-btn{background:#176b51;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:.86rem}
 @media(max-width:600px){.permission-item{align-items:flex-start}.permission-toggle{padding-top:2px}.permission-copy small{max-width:210px}}
 
 
@@ -1601,54 +1601,24 @@ async function extendAccessRequest(id) {
 // ================= ADMIN: BIODATA REVIEW =================
 const adminBiodataCache = Object.create(null);
 async function loadAdminBiodata(status = 'pending') {
-  const el = document.getElementById('adminBiodataList');
-  if (!can('biodata.verify')) { el.innerHTML='<div class="alert alert-error">বায়োডাটা যাচাইয়ের অনুমতি নেই।</div>'; return; }
-  if (!['pending', 'approved', 'revision_requested'].includes(status)) status = 'pending';
+  const el=document.getElementById('adminBiodataList');
+  if(!can('biodata.verify')){el.innerHTML='<div class="alert alert-error">বায়োডাটা যাচাইয়ের অনুমতি নেই।</div>';return;}
+  if(!['pending','approved','revision_requested'].includes(status))status='pending';
   el.innerHTML='লোড হচ্ছে...';
-  const {data,error}=await sb.rpc('admin_list_biodata_for_review',{p_status:status});
-  if(error){el.innerHTML=`<div class="alert alert-error">বায়োডাটা লোড হয়নি: ${RH.esc(error.message)}</div>`;return;}
-  if(!data?.length){
-    el.innerHTML=status==='pending'
-      ? '<div class="alert alert-info">যাচাইয়ের অপেক্ষায় কোনো বায়োডাটা নেই।</div>'
-      : status==='revision_requested'
-        ? '<div class="alert alert-info">সংশোধনের অপেক্ষায় কোনো বায়োডাটা নেই।</div>'
-        : '<div class="alert alert-info">আগে অনুমোদিত কোনো বায়োডাটা পাওয়া যায়নি।</div>';
-    return;
-  }
-  const marriageMap = await getAdminMarriageStatusMap(data.map(b=>b.id));
-  const showValue = value => {
-    if (value === null || value === undefined || value === '') return '—';
-    if (typeof value === 'object') return JSON.stringify(value, null, 2);
-    return String(value);
-  };
-  el.innerHTML=data.map(b=>{
-    // Keep the full record (including form_data) available for the A4 print action.
-    // printAdminBiodata() reads from this cache when the user clicks the print button.
-    if (b && b.id) adminBiodataCache[b.id] = b;
-    const fd = b.form_data && typeof b.form_data === 'object' ? b.form_data : {};
-    const details = Object.entries(fd).map(([key,value]) =>
-      `<div class="preview-row"><div class="lbl">${RH.esc(key)}</div><div class="val" style="white-space:pre-wrap">${RH.esc(showValue(value))}</div></div>`
-    ).join('');
-    const badge = status === 'approved' ? '<span class="badge badge-verified">অনুমোদিত</span>' : status === 'revision_requested' ? '<span class="badge badge-rejected">সংশোধন প্রয়োজন</span>' : '<span class="badge badge-pending">যাচাই অপেক্ষমাণ</span>'; 
-    const isMarried = marriageMap.get(b.id)===true;
-    const actions = `<div class="admin-actions mt-1">
-      <button class="admin-print-btn" onclick="printAdminBiodata('${b.id}')"><i class="fas fa-print"></i> A4 বায়োডাটা / প্রিন্ট</button>
-      <span>${marriageStatusBadge(isMarried)}</span>
-      <button class="btn btn-small ${isMarried?'btn-secondary':'btn-success'}" onclick="setBiodataMarriageStatus('${b.id}',${!isMarried})">${isMarried?'বিবাহ সম্পন্ন বাতিল':'বিবাহ সম্পন্ন মার্ক করুন'}</button>
-      ${status === 'pending' || status === 'approved' ? `<button class="btn btn-small" onclick="reviewBiodata('${b.id}','approved')">যাচাই করে অনুমোদন</button>
-      <button class="btn btn-small btn-warning" onclick="requestBiodataRevision('${b.id}')">সংশোধনের জন্য ফেরত</button>
-      <button class="btn btn-small btn-danger" onclick="reviewBiodata('${b.id}','rejected')">বাতিল</button>` : ''}
-    </div>`;
-    return `<div class="card">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <strong>${RH.esc(b.biodata_code||'কোড নেই')}</strong>${badge}
-      </div>
-      <div><strong>${RH.esc(b.full_name||'নাম পাওয়া যায়নি')}</strong></div>
-      <div class="muted-small">${RH.esc(b.applicant_type||'—')} | ${RH.esc(b.current_division||'—')} | ${RH.esc(b.current_district||'—')} | ${RH.fmtDate(b.created_at)}</div>
-      ${details ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;color:#0e4d64">সম্পূর্ণ ফরমের তথ্য দেখুন</summary><div style="margin-top:8px">${details}</div></details>` : ''}
-      ${actions}
-    </div>`;
-  }).join('');
+  const result=await sb.rpc('admin_list_biodata_for_review',{p_status:status});
+  if(result.error){el.innerHTML='<div class="alert alert-error">বায়োডাটা লোড হয়নি: '+RH.esc(result.error.message)+'</div>';return;}
+  const data=result.data||[];
+  if(!data.length){el.innerHTML=status==='pending'?'<div class="alert alert-info">যাচাইয়ের অপেক্ষায় কোনো বায়োডাটা নেই।</div>':status==='revision_requested'?'<div class="alert alert-info">সংশোধনের অপেক্ষায় কোনো বায়োডাটা নেই।</div>':'<div class="alert alert-info">আগে অনুমোদিত কোনো বায়োডাটা পাওয়া যায়নি।</div>';return;}
+  const marriageMap=await getAdminMarriageStatusMap(data.map(b=>b.id));
+  const typeLabel=value=>{const v=String(value||'').toLowerCase();if(['groom','male','man','পাত্র'].includes(v))return 'পাত্র';if(['bride','female','woman','পাত্রী'].includes(v))return 'পাত্রী';return value?String(value):'—';};
+  const statusLabel=status==='approved'?'<span class="badge badge-verified">অনুমোদিত</span>':status==='revision_requested'?'<span class="badge badge-rejected">সংশোধন প্রয়োজন</span>':'<span class="badge badge-pending">অপেক্ষমাণ</span>';
+  const rows=data.map(b=>{if(b&&b.id)adminBiodataCache[b.id]=b;const fd=b.form_data&&typeof b.form_data==='object'?b.form_data:{};const details=Object.entries(fd).map(([key,value])=>{const shown=value===null||value===undefined||value===''?'—':typeof value==='object'?JSON.stringify(value,null,2):String(value);return '<div class="preview-row"><div class="lbl">'+RH.esc(key)+'</div><div class="val" style="white-space:pre-wrap">'+RH.esc(shown)+'</div></div>';}).join('');
+    let actions='<div class="admin-actions"><button class="admin-print-btn" onclick="printAdminBiodata(\''+b.id+'\')"><i class="fas fa-file-pdf"></i> PDF ভিউ / প্রিন্ট</button>';
+    const married=marriageMap.get(b.id)===true;actions+='<span>'+marriageStatusBadge(married)+'</span><button class="btn btn-small '+(married?'btn-secondary':'btn-success')+'" onclick="setBiodataMarriageStatus(\''+b.id+'\','+(!married)+')">'+(married?'বিবাহ সম্পন্ন বাতিল':'বিবাহ সম্পন্ন মার্ক করুন')+'</button>';
+    if(status==='pending'||status==='approved')actions+='<button class="btn btn-small" onclick="reviewBiodata(\''+b.id+'\',\'approved\')">অনুমোদন</button><button class="btn btn-small btn-warning" onclick="requestBiodataRevision(\''+b.id+'\')">সংশোধনে ফেরত</button><button class="btn btn-small btn-danger" onclick="reviewBiodata(\''+b.id+'\',\'rejected\')">বাতিল</button>';
+    if(details)actions+='<details class="biodata-row-details"><summary>বিস্তারিত তথ্য দেখুন</summary>'+details+'</details>';actions+='</div>';
+    return '<tr><td><strong>'+RH.esc(b.biodata_code||'কোড নেই')+'</strong></td><td>'+RH.esc(b.full_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(typeLabel(b.applicant_type))+'</td><td>'+statusLabel+'</td><td>'+actions+'</td></tr>';}).join('');
+  el.innerHTML='<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>ধরন</th><th>অবস্থা</th><th>PDF ভিউ / প্রিন্ট ও কার্যক্রম</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 async function getAdminMarriageStatusMap(ids){
   const unique=[...new Set((ids||[]).filter(Boolean))];
