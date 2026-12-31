@@ -379,7 +379,7 @@ async function verifyAdminSession() {
 
   if (error) throw error;
 
-  return data?.allowed === true;
+  return data?.success === true && data?.allowed === true && !!data?.admin && ["admin","super_admin"].includes(data.admin.role);
 }
 
 // মোবাইল / ইমেইল / ইউজারনেম দিয়ে লগইন
@@ -430,7 +430,7 @@ loginBtn.addEventListener("click", async () => {
     if (setSessionError) throw setSessionError;
 
     showMessage("অ্যাডমিন লগইন সফল হয়েছে।", "success");
-    location.replace("dashboard.html");
+    location.replace("admin-panel.html");
 
   } catch (error) {
     console.error("Admin login error:", error);
