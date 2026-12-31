@@ -393,6 +393,18 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
 #panel-admin-biodata #adminBiodataList .admin-biodata-table tbody tr:nth-child(even) td{background:#f5f8f5!important}
 #panel-admin-biodata #adminBiodataList .admin-biodata-table tbody tr:hover td{background:#eaf2ec!important}
 #panel-admin-biodata #adminBiodataList .admin-biodata-table tbody td{border-bottom:1.5px solid #829287!important}
+
+/* বায়োডাটা তালিকা: প্রতিটি প্রশাসনিক কাজের জন্য স্বতন্ত্র কলাম */
+.admin-biodata-table{min-width:1500px;table-layout:auto}
+.admin-biodata-table th,.admin-biodata-table td{border:1px solid #cbd9d0!important;text-align:center;vertical-align:middle;white-space:normal;min-width:125px}
+.admin-biodata-table th:nth-child(1),.admin-biodata-table td:nth-child(1){min-width:115px}
+.admin-biodata-table th:nth-child(2),.admin-biodata-table td:nth-child(2){min-width:150px;text-align:left}
+.admin-biodata-table th:nth-child(5),.admin-biodata-table td:nth-child(5){min-width:155px}
+.admin-biodata-table th:nth-child(11),.admin-biodata-table td:nth-child(11){min-width:175px}
+.admin-biodata-table .biodata-detail-button{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;border-radius:8px;background:#eaf3ed;color:#145a45;font-weight:700;cursor:pointer;white-space:nowrap}
+.admin-biodata-table .biodata-row-details[open]{min-width:280px;max-width:440px;text-align:left}
+.admin-biodata-table .biodata-row-details[open] .preview-row{text-align:left}
+.admin-biodata-table td .btn,.admin-biodata-table td .admin-print-btn{max-width:100%;white-space:normal;line-height:1.35}
 </style>
 </head>
 <body class="admin-page">
@@ -1432,13 +1444,37 @@ async function loadAdminBiodata(status = 'pending') {
   const marriageMap=await getAdminMarriageStatusMap(data.map(b=>b.id));
   const typeLabel=value=>{const v=String(value||'').toLowerCase();if(['groom','male','man','পাত্র'].includes(v))return 'পাত্র';if(['bride','female','woman','পাত্রী'].includes(v))return 'পাত্রী';return value?String(value):'—';};
   const statusLabel=status==='approved'?'<span class="badge badge-verified">অনুমোদিত</span>':status==='revision_requested'?'<span class="badge badge-rejected">সংশোধন প্রয়োজন</span>':'<span class="badge badge-pending">অপেক্ষমাণ</span>';
-  const rows=data.map(b=>{if(b&&b.id)adminBiodataCache[b.id]=b;const fd=b.form_data&&typeof b.form_data==='object'?b.form_data:{};const details=Object.entries(fd).map(([key,value])=>{const shown=value===null||value===undefined||value===''?'—':typeof value==='object'?JSON.stringify(value,null,2):String(value);return '<div class="preview-row"><div class="lbl">'+RH.esc(key)+'</div><div class="val" style="white-space:pre-wrap">'+RH.esc(shown)+'</div></div>';}).join('');
-    let actions='<div class="admin-actions"><button class="admin-print-btn" onclick="printAdminBiodata(\''+b.id+'\')"><i class="fas fa-file-pdf"></i> PDF ভিউ / প্রিন্ট</button>';
-    const married=marriageMap.get(b.id)===true;actions+='<span>'+marriageStatusBadge(married)+'</span><button class="btn btn-small '+(married?'btn-secondary':'btn-success')+'" onclick="setBiodataMarriageStatus(\''+b.id+'\','+(!married)+')">'+(married?'বিবাহ সম্পন্ন বাতিল':'বিবাহ সম্পন্ন মার্ক করুন')+'</button>';
-    if(status==='pending'||status==='approved')actions+='<button class="btn btn-small" onclick="reviewBiodata(\''+b.id+'\',\'approved\')">অনুমোদন</button><button class="btn btn-small btn-warning" onclick="requestBiodataRevision(\''+b.id+'\')">সংশোধনে ফেরত</button><button class="btn btn-small btn-danger" onclick="reviewBiodata(\''+b.id+'\',\'rejected\')">বাতিল</button>';
-    if(details)actions+='<details class="biodata-row-details"><summary>বিস্তারিত তথ্য দেখুন</summary>'+details+'</details>';actions+='</div>';
-    return '<tr><td><strong>'+RH.esc(b.biodata_code||'কোড নেই')+'</strong></td><td>'+RH.esc(b.full_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(typeLabel(b.applicant_type))+'</td><td>'+statusLabel+'</td><td>'+actions+'</td></tr>';}).join('');
-  el.innerHTML='<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>ধরন</th><th>অবস্থা</th><th>PDF ভিউ / প্রিন্ট ও কার্যক্রম</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  const rows=data.map(b=>{
+    if(b&&b.id)adminBiodataCache[b.id]=b;
+    const fd=b.form_data&&typeof b.form_data==='object'?b.form_data:{};
+    const details=Object.entries(fd).map(([key,value])=>{
+      const shown=value===null||value===undefined||value===''?'—':typeof value==='object'?JSON.stringify(value,null,2):String(value);
+      return '<div class="preview-row"><div class="lbl">'+RH.esc(key)+'</div><div class="val" style="white-space:pre-wrap">'+RH.esc(shown)+'</div></div>';
+    }).join('');
+    const married=marriageMap.get(b.id)===true;
+    const canReview=status==='pending'||status==='approved';
+    const pdf='<button class="admin-print-btn" onclick="printAdminBiodata(\\''+b.id+'\\')"><i class="fas fa-file-pdf"></i> PDF ভিউ / প্রিন্ট</button>';
+    const marriageDone=married
+      ? '<span class="badge badge-verified"><i class="fas fa-heart"></i> সম্পন্ন</span>'
+      : '<button class="btn btn-small btn-success" onclick="setBiodataMarriageStatus(\\''+b.id+'\\',true)">বিবাহ সম্পন্ন</button>';
+    const marriageCancel=married
+      ? '<button class="btn btn-small btn-warning" onclick="setBiodataMarriageStatus(\\''+b.id+'\\',false)">বিবাহ সম্পন্ন বাতিল</button>'
+      : '<span class="text-muted">—</span>';
+    const approve=canReview
+      ? '<button class="btn btn-small" onclick="reviewBiodata(\\''+b.id+'\\',\\'approved\\')">অনুমোদন</button>'
+      : '<span class="text-muted">—</span>';
+    const revision=canReview
+      ? '<button class="btn btn-small btn-warning" onclick="requestBiodataRevision(\\''+b.id+'\\')">সংশোধনে ফেরত</button>'
+      : '<span class="text-muted">—</span>';
+    const cancel=canReview
+      ? '<button class="btn btn-small btn-danger" onclick="reviewBiodata(\\''+b.id+'\\',\\'rejected\\')">বাতিল</button>'
+      : '<span class="text-muted">—</span>';
+    const detailButton=details
+      ? '<details class="biodata-row-details"><summary class="biodata-detail-button">বিস্তারিত তথ্য দেখুন</summary>'+details+'</details>'
+      : '<span class="text-muted">তথ্য নেই</span>';
+    return '<tr><td><strong>'+RH.esc(b.biodata_code||'কোড নেই')+'</strong></td><td>'+RH.esc(b.full_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(typeLabel(b.applicant_type))+'</td><td>'+statusLabel+'</td><td>'+pdf+'</td><td>'+marriageDone+'</td><td>'+marriageCancel+'</td><td>'+approve+'</td><td>'+revision+'</td><td>'+cancel+'</td><td>'+detailButton+'</td></tr>';
+  }).join('');
+  el.innerHTML='<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>ধরন</th><th>অবস্থা</th><th>PDF ভিউ / প্রিন্ট</th><th>বিবাহ সম্পন্ন</th><th>বিবাহ সম্পন্ন বাতিল</th><th>অনুমোদন</th><th>সংশোধনে ফেরত</th><th>বাতিল</th><th>বিস্তারিত তথ্য দেখুন</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 async function getAdminMarriageStatusMap(ids){
   const unique=[...new Set((ids||[]).filter(Boolean))];
