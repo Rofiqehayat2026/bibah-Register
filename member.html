@@ -1096,26 +1096,15 @@ async function loadAdminBiodata(status = 'pending') {
   el.innerHTML='<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>ধরন</th><th>অবস্থা</th><th>PDF ভিউ / প্রিন্ট ও কার্যক্রম</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 async function searchAdminMembers() {
-  if (!can('biodata.verify') && !can('biodata.view_all')) return RH.toast('অনুমতি নেই।',false);
-  const q=(document.getElementById('adminMemberSearchInput')?.value||'').trim();
-  const el=document.getElementById('adminMemberSearchResults');
+  if(!can('biodata.verify')&&!can('biodata.view_all'))return RH.toast('অনুমতি নেই।',false);
+  const q=(document.getElementById('adminMemberSearchInput')?.value||'').trim(),el=document.getElementById('adminMemberSearchResults');
   if(q.length<2){el.innerHTML='<div class="alert alert-info">কমপক্ষে ২ অক্ষর লিখুন।</div>';return;}
-  el.innerHTML='খোঁজা হচ্ছে...';
-  const {data,error}=await sb.rpc('admin_search_biodata_members',{p_query:q});
-  if(error){el.innerHTML=`<div class="alert alert-error">খোঁজা যায়নি: ${RH.esc(error.message)}</div>`;return;}
+  el.innerHTML='খোঁজা হচ্ছে...';const {data,error}=await sb.rpc('admin_search_biodata_members',{p_query:q});
+  if(error){el.innerHTML='<div class="alert alert-error">খোঁজা যায়নি: '+RH.esc(error.message)+'</div>';return;}
   if(!data?.length){el.innerHTML='<div class="alert alert-info">কোনো সদস্য পাওয়া যায়নি।</div>';return;}
-  el.innerHTML=data.map(m=>{
-    adminBiodataCache[m.id]=m;
-    const fd=m.form_data&&typeof m.form_data==='object'?m.form_data:{};
-    const details=Object.entries(fd).map(([k,v])=>`<div class="preview-row"><div class="lbl">${RH.esc(k)}</div><div class="val">${RH.esc(typeof v==='object'?JSON.stringify(v):String(v??''))}</div></div>`).join('');
-    return `<div class="card" style="margin:.6rem 0;padding:12px">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>${RH.esc(m.full_name||'নাম নেই')} — ${RH.esc(m.biodata_code||'কোড নেই')}</strong><span class="badge">${RH.esc(m.status||'')}</span></div>
-      <div class="muted-small">মোবাইল: ${RH.esc(m.phone||'—')} | ${RH.esc(m.current_district||'—')}, ${RH.esc(m.current_division||'—')}</div>
-      ${details?`<details style="margin-top:8px"><summary style="cursor:pointer;color:#0e4d64;font-weight:700">বায়োডাটার তথ্য দেখুন</summary>${details}</details>`:''}
-      <div class="admin-actions mt-1"><button class="admin-print-btn" onclick="printAdminBiodata('${m.id}')"><i class="fas fa-print"></i> A4 প্রিন্ট</button>${['pending','approved'].includes(m.status)?`<button class="btn btn-small btn-warning" onclick="requestBiodataRevision('${m.id}')">সংশোধনের জন্য ফেরত পাঠান</button>`:''}</div>
-    </div>`;
-  }).join('');
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>মোবাইল</th><th>জেলা</th><th>বিভাগ</th><th>অবস্থা</th><th>বায়োডাটার তথ্য</th><th>কাজ</th></tr></thead><tbody>'+data.map(m=>{adminBiodataCache[m.id]=m;const fd=m.form_data&&typeof m.form_data==='object'?m.form_data:{};const details=Object.entries(fd).map(([k,v])=>'<div class="preview-row"><strong>'+RH.esc(k)+'</strong>: '+RH.esc(typeof v==='object'?JSON.stringify(v):String(v??''))+'</div>').join('');return '<tr><td>'+RH.esc(m.biodata_code||'—')+'</td><td>'+RH.esc(m.full_name||'নাম নেই')+'</td><td>'+RH.esc(m.phone||'—')+'</td><td>'+RH.esc(m.current_district||'—')+'</td><td>'+RH.esc(m.current_division||'—')+'</td><td>'+RH.esc(m.status||'—')+'</td><td>'+(details?'<details><summary>তথ্য দেখুন</summary>'+details+'</details>':'—')+'</td><td><button class="admin-print-btn" onclick="printAdminBiodata(\''+m.id+'\')">A4 প্রিন্ট</button> '+(['pending','approved'].includes(m.status)?'<button class="btn btn-small btn-warning" onclick="requestBiodataRevision(\''+m.id+'\')">সংশোধন</button>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
+
 async function requestBiodataRevision(id) {
   if(!can('biodata.verify'))return RH.toast('বায়োডাটা যাচাইয়ের অনুমতি নেই।',false);
   const note=prompt('সদস্যকে কী কী তথ্য সংশোধন করতে হবে? কারণ/নির্দেশনা লিখুন:');
