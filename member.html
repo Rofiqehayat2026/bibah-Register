@@ -420,7 +420,7 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
 <div id="requestModal" class="modal">
   <div class="modal-box" style="max-width:520px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
-      <h2 style="color:#0e4d64;font-size:1.2rem"><i class="fas fa-paper-plane"></i> বিস্তারিত দেখার অনুরোধ</h2>
+      <h2 style="color:#0e4d64;font-size:1.2rem"><i class="fas fa-paper-plane"></i> মোবাইল নম্বর ও বিস্তারিত তথ্যের অনুরোধ</h2>
       <button class="btn btn-secondary" onclick="closeRequest()" style="padding:.4rem .9rem">
         <i class="fas fa-times"></i>
       </button>
@@ -762,6 +762,7 @@ async function openRequest(biodataId) {
   sendBtn.disabled=true;
   document.getElementById('requestModal').classList.add('show');
   const {data,error}=await sb.rpc('get_biodata_access_fee',{p_biodata_id:biodataId});
+  if(pendingBiodataId!==biodataId)return;
   if(error){
     feeBox.className='alert alert-error';
     feeBox.textContent='ফি নির্ধারণ করা যায়নি: '+(error.message||'আপনার বায়োডাটার মাসিক আয়ের তথ্য যাচাই করুন।');
@@ -785,6 +786,7 @@ async function openRequest(biodataId) {
 
 function closeRequest() {
   pendingBiodataId = null;
+  pendingRequestFee = null;
   document.getElementById('requestModal').classList.remove('show');
 }
 
