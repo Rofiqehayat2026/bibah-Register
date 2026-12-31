@@ -339,6 +339,7 @@ const password = document.getElementById("password");
 const loginBtn = document.getElementById("loginBtn");
 const logoutBtn = document.getElementById("logoutBtn");
 const msg = document.getElementById("msg");
+let adminLoginInProgress = false;
 const togglePassword = document.getElementById("togglePassword");
 
 function showMessage(message, type = "error") {
@@ -399,6 +400,11 @@ loginBtn.addEventListener("click", async () => {
     '<i class="fas fa-spinner fa-spin"></i> যাচাই করা হচ্ছে...';
 
   try {
+    adminLoginInProgress = true;
+    // Clear any previous member session so the admin session cannot be mixed with it.
+    const { error: oldSessionError } = await sb.auth.signOut();
+    if (oldSessionError) throw oldSessionError;
+
     const { data, error } = await sb.functions.invoke("admin-login", {
       body: {
         action: "login",
@@ -429,6 +435,13 @@ loginBtn.addEventListener("click", async () => {
 
     if (setSessionError) throw setSessionError;
 
+    // Confirm the newly stored session before opening the protected admin panel.
+    const verified = await verifyAdminSession();
+    if (!verified) {
+      await sb.auth.signOut();
+      throw new Error("অ্যাডমিন পরিচয় যাচাই হয়নি। আবার অ্যাডমিন লগইন করুন।");
+    }
+
     showMessage("অ্যাডমিন লগইন সফল হয়েছে।", "success");
     location.replace("admin-panel.html");
 
@@ -436,6 +449,7 @@ loginBtn.addEventListener("click", async () => {
     console.error("Admin login error:", error);
     showMessage(error.message || "লগইন ব্যর্থ হয়েছে।");
   } finally {
+    adminLoginInProgress = false;
     loginBtn.disabled = false;
     loginBtn.innerHTML =
       '<i class="fas fa-sign-in-alt"></i> লগইন করুন';
@@ -509,7 +523,7 @@ logoutBtn.addEventListener("click", async () => {
 });
 
 sb.auth.onAuthStateChange(() => {
-  setTimeout(refreshSession, 0);
+  if (!adminLoginInProgress) setTimeout(refreshSession, 0);
 });
 
 refreshSession();
