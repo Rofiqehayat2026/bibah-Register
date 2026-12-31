@@ -989,24 +989,21 @@ function can(code) {
 }
 
 async function loadDashboardRole() {
-  const {data, error} = await sb.from('admin_users')
-    .select('user_id,role,is_active,username')
-    .eq('user_id', currentSession.user.id).maybeSingle();
+  // Trust the server-side admin registry, not an RLS-filtered table query.
+  const { data: verification, error } =
+    await sb.functions.invoke('admin-login', { body: { action: 'verify' } });
 
   if (error) {
-    console.error('admin_users lookup failed:', error);
-    RH.toast('অ্যাডমিন পরিচয় যাচাই করা যায়নি। পেজ রিফ্রেশ করুন।', false);
-    return false;
-  }
-  if (!data) { currentRole = 'member'; return true; }
-  if (!data.is_active) {
-    RH.toast('আপনার অ্যাডমিন অ্যাকাউন্ট নিষ্ক্রিয়।', false);
-    await sb.auth.signOut();
-    location.replace('login.html');
+    console.error('Admin verification failed:', error);
+    RH.toast('অ্যাকাউন্ট যাচাই করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পুনরায় চেষ্টা করুন।', false);
     return false;
   }
 
-  currentRole = data.role === 'super_admin' ? 'super_admin' : 'admin';
+  const admin = verification?.admin;
+  currentRole = verification?.success === true && verification?.allowed === true &&
+    admin && ['admin', 'super_admin'].includes(admin.role)
+      ? admin.role : 'member';
+
   if (currentRole === 'admin') {
     const results = await Promise.all(PERMISSION_CODES.map(async code => {
       const {data: allowed, error: e} = await sb.rpc('has_admin_permission', {p_permission_code: code});
