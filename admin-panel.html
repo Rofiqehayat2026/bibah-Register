@@ -344,6 +344,11 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
 @media(max-width:520px){.admin-feature-grid{gap:10px}.admin-feature-card{max-width:none;border-radius:18px}.admin-feature-card i{border-radius:15px}}
 @media(prefers-reduced-motion:reduce){.admin-feature-card,.admin-feature-card i{transition:none}}
 
+/* Biodata review categories use the same labeled icon-card system as the dashboard. */
+.admin-biodata-shortcuts{margin-top:14px;margin-bottom:18px}
+.admin-biodata-shortcuts .admin-feature-card{min-height:138px;aspect-ratio:1/1}
+.admin-biodata-shortcuts .admin-feature-label{min-height:2.7em;display:flex;align-items:center;justify-content:center}
+
 /* Smart admin dashboard: icon-only feature navigation */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .smart-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
@@ -554,11 +559,13 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
       </div>
       <div id="adminMemberSearchResults" class="mt-2"></div>
     </div>
+    <div class="admin-feature-grid admin-biodata-shortcuts mb-2" aria-label="বায়োডাটা তালিকার বিভাগ">
+      <button type="button" class="admin-feature-card" title="অপেক্ষমাণ আবেদন" aria-label="অপেক্ষমাণ আবেদন" onclick="loadAdminBiodata('pending')"><i class="fas fa-hourglass-half" aria-hidden="true"></i><span class="admin-feature-label">অপেক্ষমাণ আবেদন</span></button>
+      <button type="button" class="admin-feature-card" title="সংশোধনের অপেক্ষায়" aria-label="সংশোধনের অপেক্ষায়" onclick="loadAdminBiodata('revision_requested')"><i class="fas fa-file-pen" aria-hidden="true"></i><span class="admin-feature-label">সংশোধনের অপেক্ষায়</span></button>
+      <button type="button" class="admin-feature-card" title="আগে অনুমোদিত বায়োডাটা" aria-label="আগে অনুমোদিত বায়োডাটা" onclick="loadAdminBiodata('approved')"><i class="fas fa-circle-check" aria-hidden="true"></i><span class="admin-feature-label">আগে অনুমোদিত বায়োডাটা</span></button>
+    </div>
     <div class="admin-actions mb-2">
-      <button class="btn btn-small" onclick="loadAdminBiodata('pending')">অপেক্ষমাণ আবেদন</button>
-      <button class="btn btn-small btn-secondary" onclick="loadAdminBiodata('revision_requested')">সংশোধনের অপেক্ষায়</button>
-      <button class="btn btn-small btn-secondary" onclick="loadAdminBiodata('approved')">আগে অনুমোদিত বায়োডাটা</button>
-      <button class="btn btn-small btn-secondary" onclick="loadAdminBiodata()">রিফ্রেশ</button>
+      <button class="btn btn-small btn-secondary" onclick="loadAdminBiodata()"><i class="fas fa-rotate" aria-hidden="true"></i> রিফ্রেশ</button>
     </div>
     <div id="adminBiodataList">লোড হচ্ছে...</div>
   </div>
