@@ -343,6 +343,18 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
 @media(max-width:520px){.admin-feature-grid{gap:10px}.admin-feature-card{max-width:none;border-radius:18px}.admin-feature-card i{border-radius:15px}}
 @media(prefers-reduced-motion:reduce){.admin-feature-card,.admin-feature-card i{transition:none}}
 
+/* Smart admin dashboard: icon-only feature navigation */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.smart-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
+.smart-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1}
+.smart-feature-icon{display:grid;place-items:center;min-width:0;min-height:76px;border:1px solid #e1e9df;border-radius:17px;background:linear-gradient(145deg,#fff,#f3f7f1);color:#176b4b;box-shadow:0 6px 16px rgba(22,66,46,.06);cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.smart-feature-icon i{font-size:1.55rem;color:#ae8538}
+.smart-feature-icon:hover,.smart-feature-icon:focus-visible,.smart-feature-icon.active{outline:none;transform:translateY(-2px);border-color:#c7a45e;box-shadow:0 10px 22px rgba(22,66,46,.12);background:linear-gradient(145deg,#fff,#edf5ed)}
+.smart-feature-icon.active i{color:#176b4b}
+.smart-feature-panel{margin:0 0 14px}
+@media(max-width:560px){.smart-dashboard-head{align-items:stretch}.smart-feature-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.smart-feature-icon{min-height:62px;border-radius:13px}.smart-feature-icon i{font-size:1.25rem}.smart-actions{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.smart-feature-icon{transition:none}}
+
 </style>
 </head>
 <body class="admin-page">
@@ -395,6 +407,7 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
       <button type="button" class="admin-feature-card role-super" title="নোটিশ ও লিংক" aria-label="নোটিশ ও লিংক" onclick="document.getElementById('tabSiteContent')?.click()"><i class="fas fa-bullhorn" aria-hidden="true"></i></button>
       <button type="button" class="admin-feature-card role-audit" title="অডিট লগ" aria-label="অডিট লগ" onclick="document.getElementById('tabAudit')?.click()"><i class="fas fa-clipboard-list" aria-hidden="true"></i></button>
       <button type="button" class="admin-feature-card role-admin" title="নিরাপত্তা ও লগইন ইতিহাস" aria-label="নিরাপত্তা ও লগইন ইতিহাস" onclick="document.getElementById('tabSecurityHistory')?.click()"><i class="fas fa-shield-alt" aria-hidden="true"></i></button>
+      <button type="button" id="smartAdminFeature" class="admin-feature-card role-admin" title="স্মার্ট প্রশাসনিক বিশ্লেষণ" aria-label="স্মার্ট প্রশাসনিক বিশ্লেষণ" onclick="openSmartAdminDashboard()"><i class="fas fa-chart-line" aria-hidden="true"></i></button>
     </div>
   </section>
 
@@ -408,12 +421,24 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
   </section>
 
   <section id="smartAdminDashboard" class="smart-dashboard role-admin hidden">
-    <div class="header-bar" style="margin:10px 0 12px;padding-bottom:10px"><h2 style="font-size:1.25rem;margin:0;color:#0e4d64"><i class="fas fa-chart-line"></i> স্মার্ট প্রশাসনিক বিশ্লেষণ</h2><div class="smart-actions"><button class="btn btn-secondary btn-small" onclick="loadAdminSmartDashboard()"><i class="fas fa-rotate"></i> রিফ্রেশ</button><button class="btn btn-small" onclick="exportSmartReport()"><i class="fas fa-file-csv"></i> রিপোর্ট CSV</button></div></div>
+    <div class="smart-dashboard-head">
+      <h2 class="sr-only">স্মার্ট প্রশাসনিক বিশ্লেষণ</h2>
+      <div class="smart-feature-grid" role="group" aria-label="স্মার্ট বিশ্লেষণের বিভাগ">
+        <button type="button" class="smart-feature-icon active" data-smart-key="activity" title="কার্যক্রমের প্রবণতা" aria-label="কার্যক্রমের প্রবণতা" onclick="openSmartFeature('activity')"><i class="fas fa-chart-column" aria-hidden="true"></i></button>
+        <button type="button" class="smart-feature-icon" data-smart-key="views" title="প্রোফাইল ভিউ বিশ্লেষণ" aria-label="প্রোফাইল ভিউ বিশ্লেষণ" onclick="openSmartFeature('views')"><i class="fas fa-eye" aria-hidden="true"></i></button>
+        <button type="button" class="smart-feature-icon" data-smart-key="health" title="সিস্টেম হেলথ মনিটর" aria-label="সিস্টেম হেলথ মনিটর" onclick="openSmartFeature('health')"><i class="fas fa-heart-pulse" aria-hidden="true"></i></button>
+        <button type="button" class="smart-feature-icon" data-smart-key="backup" title="ডেটা ব্যাকআপ নির্দেশনা" aria-label="ডেটা ব্যাকআপ নির্দেশনা" onclick="openSmartFeature('backup')"><i class="fas fa-database" aria-hidden="true"></i></button>
+      </div>
+      <div class="smart-actions">
+        <button class="btn btn-secondary btn-small" type="button" title="তথ্য রিফ্রেশ" aria-label="তথ্য রিফ্রেশ" onclick="loadAdminSmartDashboard()"><i class="fas fa-rotate"></i></button>
+        <button class="btn btn-small" type="button" title="CSV রিপোর্ট ডাউনলোড" aria-label="CSV রিপোর্ট ডাউনলোড" onclick="exportSmartReport()"><i class="fas fa-download"></i></button>
+      </div>
+    </div>
     <div id="smartAdminAlerts" class="alert alert-info">স্মার্ট অ্যালার্ট প্রস্তুত হচ্ছে...</div>
-    <div class="card"><h3 style="margin-top:0;color:#0e4d64">কার্যক্রমের প্রবণতা</h3><p class="muted-small">দৈনিক, সাপ্তাহিক ও মাসিক ভিত্তিতে নতুন সদস্য, বায়োডাটা, অনুমোদন, আবেদন ও পেমেন্টের হিসাব</p><div id="smartAdminChart" class="smart-bars">পরিসংখ্যান লোড হচ্ছে...</div></div>
-    <div class="card"><h3 style="margin-top:0;color:#0e4d64">প্রোফাইল ভিউ ও নিরাপত্তা পর্যবেক্ষণ</h3><div id="smartAdminInsights" class="smart-grid"><div class="alert alert-info">তথ্য লোড হচ্ছে...</div></div><p class="muted-small">ব্যক্তিগত দর্শকের পরিচয় প্রকাশ করা হয় না; শুধু সামগ্রিক পরিসংখ্যান দেখানো হয়। বিস্তারিত অডিট লগ ও নিরাপত্তা ইতিহাস আলাদা মেনুতে রয়েছে।</p></div>
-    <div class="card" id="systemHealthCard"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;color:#0e4d64"><i class="fas fa-heart-pulse"></i> সিস্টেম হেলথ মনিটর</h3><button class="btn btn-secondary btn-small" type="button" onclick="loadSystemHealth()"><i class="fas fa-rotate"></i> পুনরায় পরীক্ষা</button></div><div id="systemHealthResults" class="smart-grid" style="margin-top:12px"><div class="alert alert-info">সিস্টেম পরীক্ষা করা হচ্ছে...</div></div><p class="muted-small" id="systemHealthCheckedAt"></p></div>
-    <div class="card" id="backupGuidanceCard"><h3 style="margin-top:0;color:#0e4d64"><i class="fas fa-database"></i> ডেটা ব্যাকআপ ও পুনরুদ্ধার</h3><div class="alert alert-info"><strong>গুরুত্বপূর্ণ:</strong> CSV রিপোর্ট কেবল পরিসংখ্যানের এক্সপোর্ট—এটি পূর্ণাঙ্গ ডেটাবেজ ব্যাকআপ নয়। পূর্ণ ব্যাকআপ ও রিস্টোর Supabase Dashboard-এর Database Backup/PITR সুবিধা থেকে পরিচালনা করতে হবে।</div><ol style="padding-left:1.25rem;margin:.4rem 0;color:#405969"><li>Supabase Dashboard → Project → Database → Backups-এ ব্যাকআপের অবস্থা যাচাই করুন।</li><li>প্রয়োজনীয় প্ল্যান অনুযায়ী automated backup/PITR চালু রাখুন।</li><li>রিস্টোরের আগে বর্তমান ডেটার আলাদা ব্যাকআপ নিন এবং সম্ভব হলে staging project-এ পরীক্ষা করুন।</li></ol><button class="btn btn-secondary btn-small" type="button" onclick="exportSmartReport()"><i class="fas fa-file-csv"></i> পরিসংখ্যান CSV এক্সপোর্ট</button></div>
+    <div class="card smart-feature-panel" data-smart-panel="activity"><h3 style="margin-top:0;color:#0e4d64"><i class="fas fa-chart-column"></i> কার্যক্রমের প্রবণতা</h3><p class="muted-small">দৈনিক, সাপ্তাহিক ও মাসিক ভিত্তিতে নতুন সদস্য, বায়োডাটা, অনুমোদন, আবেদন ও পেমেন্টের হিসাব</p><div id="smartAdminChart" class="smart-bars">পরিসংখ্যান লোড হচ্ছে...</div></div>
+    <div class="card smart-feature-panel hidden" data-smart-panel="views"><h3 style="margin-top:0;color:#0e4d64"><i class="fas fa-eye"></i> প্রোফাইল ভিউ ও নিরাপত্তা পর্যবেক্ষণ</h3><div id="smartAdminInsights" class="smart-grid"><div class="alert alert-info">তথ্য লোড হচ্ছে...</div></div><p class="muted-small">ব্যক্তিগত দর্শকের পরিচয় প্রকাশ করা হয় না; শুধু সামগ্রিক পরিসংখ্যান দেখানো হয়। বিস্তারিত অডিট লগ ও নিরাপত্তা ইতিহাস আলাদা মেনুতে রয়েছে।</p></div>
+    <div class="card smart-feature-panel hidden" id="systemHealthCard" data-smart-panel="health"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;color:#0e4d64"><i class="fas fa-heart-pulse"></i> সিস্টেম হেলথ মনিটর</h3><button class="btn btn-secondary btn-small" type="button" title="পুনরায় পরীক্ষা" aria-label="পুনরায় পরীক্ষা" onclick="loadSystemHealth()"><i class="fas fa-rotate"></i></button></div><div id="systemHealthResults" class="smart-grid" style="margin-top:12px"><div class="alert alert-info">সিস্টেম পরীক্ষা করা হচ্ছে...</div></div><p class="muted-small" id="systemHealthCheckedAt"></p></div>
+    <div class="card smart-feature-panel hidden" id="backupGuidanceCard" data-smart-panel="backup"><h3 style="margin-top:0;color:#0e4d64"><i class="fas fa-database"></i> ডেটা ব্যাকআপ ও পুনরুদ্ধার</h3><div class="alert alert-info"><strong>গুরুত্বপূর্ণ:</strong> CSV রিপোর্ট কেবল পরিসংখ্যানের এক্সপোর্ট—এটি পূর্ণাঙ্গ ডেটাবেজ ব্যাকআপ নয়। পূর্ণ ব্যাকআপ ও রিস্টোর Supabase Dashboard-এর Database Backup/PITR সুবিধা থেকে পরিচালনা করতে হবে।</div><ol style="padding-left:1.25rem;margin:.4rem 0;color:#405969"><li>Supabase Dashboard → Project → Database → Backups-এ ব্যাকআপের অবস্থা যাচাই করুন।</li><li>প্রয়োজনীয় প্ল্যান অনুযায়ী automated backup/PITR চালু রাখুন।</li><li>রিস্টোরের আগে বর্তমান ডেটার আলাদা ব্যাকআপ নিন এবং সম্ভব হলে staging project-এ পরীক্ষা করুন।</li></ol><button class="btn btn-secondary btn-small" type="button" title="পরিসংখ্যান CSV এক্সপোর্ট" aria-label="পরিসংখ্যান CSV এক্সপোর্ট" onclick="exportSmartReport()"><i class="fas fa-download"></i></button></div>
   </section>
 
   </div>
@@ -655,6 +680,18 @@ let smartAnalyticsRows=[];
 let smartSummaryRow=null;
 const smartBn=n=>Number(n||0).toLocaleString('en-US');
 function smartMetric(label,value,icon){return `<div class="smart-card"><small>${RH.esc(label)}</small><strong>${smartBn(value)}</strong><div class="muted-small"><i class="fas ${RH.esc(icon)}"></i></div></div>`;}
+function openSmartAdminDashboard(){
+  if(currentRole==='member'||!(currentRole==='super_admin'||can('dashboard.view')||can('users.view')))return RH.toast('স্মার্ট বিশ্লেষণ দেখার অনুমতি নেই।',false);
+  const root=document.getElementById('smartAdminDashboard');if(!root)return;
+  root.classList.remove('hidden');openSmartFeature('activity');loadAdminSmartDashboard();
+  root.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function openSmartFeature(key){
+  const root=document.getElementById('smartAdminDashboard');if(!root)return;
+  if(!['activity','views','health','backup'].includes(key))return;
+  root.querySelectorAll('[data-smart-panel]').forEach(panel=>panel.classList.toggle('hidden',panel.dataset.smartPanel!==key));
+  root.querySelectorAll('.smart-feature-icon[data-smart-key]').forEach(btn=>btn.classList.toggle('active',btn.dataset.smartKey===key));
+}
 async function loadAdminSmartDashboard(){
  const root=document.getElementById('smartAdminDashboard');if(!root||currentRole==='member')return;root.classList.remove('hidden');
  const alertEl=document.getElementById('smartAdminAlerts'),chart=document.getElementById('smartAdminChart'),insights=document.getElementById('smartAdminInsights');
@@ -825,7 +862,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     targetPanel.classList.add('active');
     closeDashboardSidebar();
 
-    if (btn.dataset.tab === 'admin-home') { await loadAdminSummary(); if(currentRole==='super_admin'||can('dashboard.view')||can('users.view')) await loadAdminSmartDashboard(); }
+    if (btn.dataset.tab === 'admin-home') { await loadAdminSummary(); }
     if (btn.dataset.tab === 'browse') await loadBrowse();
     if (btn.dataset.tab === 'requests') await loadMyRequests();
     if (btn.dataset.tab === 'approved') await loadApproved();
@@ -1439,6 +1476,8 @@ function applyRoleUI() {
   document.getElementById('tabAudit').classList.toggle('hidden', !can('audit_logs.view'));
 
   document.getElementById('tabAdminHome').classList.toggle('hidden', currentRole !== 'super_admin' && !can('dashboard.view') && !can('users.view'));
+  const smartFeature=document.getElementById('smartAdminFeature');
+  if(smartFeature)smartFeature.classList.toggle('hidden',currentRole==='member'||!(currentRole==='super_admin'||can('dashboard.view')||can('users.view')));
 
   if (currentRole !== 'member') {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
