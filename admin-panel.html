@@ -401,11 +401,11 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
   <div class="tab-panel" id="panel-admin-home">
   <section id="adminFeatureLauncher" class="admin-feature-launcher role-admin" aria-label="প্রশাসনিক ফিচারসমূহ">
     <div class="admin-feature-grid">
-      <button type="button" class="admin-feature-card role-admin" title="আবেদন ব্যবস্থাপনা" aria-label="আবেদন ব্যবস্থাপনা" onclick="document.getElementById('tabAdminRequests')?.click()"><i class="fas fa-clipboard-check" aria-hidden="true"></i></button>
-      <button type="button" class="admin-feature-card role-admin" title="বায়োডাটা যাচাই" aria-label="বায়োডাটা যাচাই" onclick="document.getElementById('tabAdminBiodata')?.click()"><i class="fas fa-file-circle-check" aria-hidden="true"></i></button>
-      <button type="button" class="admin-feature-card role-super" title="অ্যাডমিন পরিচালনা" aria-label="অ্যাডমিন পরিচালনা" onclick="document.getElementById('tabSuperAdmin')?.click()"><i class="fas fa-user-shield" aria-hidden="true"></i></button>
-      <button type="button" class="admin-feature-card role-super" title="নোটিশ ও লিংক" aria-label="নোটিশ ও লিংক" onclick="document.getElementById('tabSiteContent')?.click()"><i class="fas fa-bullhorn" aria-hidden="true"></i></button>
-      <button type="button" class="admin-feature-card role-audit" title="অডিট লগ" aria-label="অডিট লগ" onclick="document.getElementById('tabAudit')?.click()"><i class="fas fa-clipboard-list" aria-hidden="true"></i></button>
+      <button type="button" id="featureAdminRequests" class="admin-feature-card role-admin" title="আবেদন ব্যবস্থাপনা" aria-label="আবেদন ব্যবস্থাপনা" onclick="document.getElementById('tabAdminRequests')?.click()"><i class="fas fa-clipboard-check" aria-hidden="true"></i></button>
+      <button type="button" id="featureAdminBiodata" class="admin-feature-card role-admin" title="বায়োডাটা যাচাই" aria-label="বায়োডাটা যাচাই" onclick="document.getElementById('tabAdminBiodata')?.click()"><i class="fas fa-file-circle-check" aria-hidden="true"></i></button>
+      <button type="button" id="featureSuperAdmin" class="admin-feature-card role-super" title="অ্যাডমিন পরিচালনা" aria-label="অ্যাডমিন পরিচালনা" onclick="document.getElementById('tabSuperAdmin')?.click()"><i class="fas fa-user-shield" aria-hidden="true"></i></button>
+      <button type="button" id="featureSiteContent" class="admin-feature-card role-super" title="নোটিশ ও লিংক" aria-label="নোটিশ ও লিংক" onclick="document.getElementById('tabSiteContent')?.click()"><i class="fas fa-bullhorn" aria-hidden="true"></i></button>
+      <button type="button" id="featureAudit" class="admin-feature-card role-audit" title="অডিট লগ" aria-label="অডিট লগ" onclick="document.getElementById('tabAudit')?.click()"><i class="fas fa-clipboard-list" aria-hidden="true"></i></button>
       <button type="button" class="admin-feature-card role-admin" title="নিরাপত্তা ও লগইন ইতিহাস" aria-label="নিরাপত্তা ও লগইন ইতিহাস" onclick="document.getElementById('tabSecurityHistory')?.click()"><i class="fas fa-shield-alt" aria-hidden="true"></i></button>
       <button type="button" id="smartAdminFeature" class="admin-feature-card role-admin" title="স্মার্ট প্রশাসনিক বিশ্লেষণ" aria-label="স্মার্ট প্রশাসনিক বিশ্লেষণ" onclick="openSmartAdminDashboard()"><i class="fas fa-chart-line" aria-hidden="true"></i></button>
     </div>
@@ -1474,6 +1474,12 @@ function applyRoleUI() {
   document.getElementById('tabSuperAdmin').classList.toggle('hidden', currentRole !== 'super_admin');
   document.getElementById('tabSiteContent').classList.toggle('hidden', currentRole !== 'super_admin');
   document.getElementById('tabAudit').classList.toggle('hidden', !can('audit_logs.view'));
+  // Launcher visibility mirrors the actual tab permissions; never expose dead-end icons.
+  document.getElementById('featureAdminRequests')?.classList.toggle('hidden', !(can('access_requests.view') || can('access_requests.approve') || can('access_requests.extend')));
+  document.getElementById('featureAdminBiodata')?.classList.toggle('hidden', !can('biodata.verify'));
+  document.getElementById('featureSuperAdmin')?.classList.toggle('hidden', currentRole !== 'super_admin');
+  document.getElementById('featureSiteContent')?.classList.toggle('hidden', currentRole !== 'super_admin');
+  document.getElementById('featureAudit')?.classList.toggle('hidden', !can('audit_logs.view'));
 
   document.getElementById('tabAdminHome').classList.toggle('hidden', currentRole !== 'super_admin' && !can('dashboard.view') && !can('users.view'));
   const smartFeature=document.getElementById('smartAdminFeature');
