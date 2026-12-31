@@ -288,6 +288,7 @@ textarea{min-height:80px;resize:vertical}
           <option>মধ্যবিত্ত</option><option>উচ্চ মধ্যবিত্ত</option><option>উচ্চবিত্ত</option>
         </select>
       </div>
+      <div class="form-group"><label>মাসিক আয় (টাকা) <span class="required-star">*</span></label><input type="number" name="monthlyIncome" min="0" step="1" inputmode="numeric" required placeholder="যেমন: ২০০০০"><div class="note">আপনার বর্তমান মাসিক আয়ের পরিমাণ টাকায় লিখুন।</div></div>
       <div class="form-group"><label>আয়ের উৎস <span class="required-star">*</span></label><textarea name="incomeSource" required></textarea></div>
     </div>
 
@@ -797,7 +798,7 @@ const FIELD_LABELS = {
  guardianName:'অভিভাবকের নাম',guardianRelation:'সম্পর্ক',guardianPhone:'অভিভাবকের মোবাইল',height:'উচ্চতা',weight:'ওজন',complexion:'গায়ের রং',physicalProblem:'দীর্ঘস্থায়ী অসুস্থতা ও শারীরিক সমস্যা',physicalProblemDetail:'শারীরিক সমস্যার বিবরণ',
  fatherName:'পিতার নাম',fatherJob:'পিতার পেশা',motherName:'মাতার নাম',motherJob:'মাতার পেশা',brothers:'ভাই',brotherProfession:'ভাইদের পেশা',sisters:'বোন',sisterProfession:'বোনদের পেশা',siblingPosition:'ভাই/বোনদের মধ্যে অবস্থান',
  salah:'৫ ওয়াক্ত সালাত',parda:'পর্দা / দাড়ি',pardaDetail:'পর্দা / দাড়ির বিবরণ',mahram:'মাহরাম',avoidHaram:'হারাম বর্জন',ownDeeniDetail:'নিজের দ্বীনী অবস্থা',mazhab:'ফিকহ অনুসরণ',fiqhDetail:'ফিকহ অনুসরণের বিবরণ',educationType:'শিক্ষার ধরন',educationQualifications:'শিক্ষাগত যোগ্যতা',educationDetail:'অতিরিক্ত শিক্ষাগত বিবরণ',
- economicStatus:'অর্থনৈতিক অবস্থা',incomeSource:'আয়ের উৎস',groomMaritalStatus:'পাত্রের বৈবাহিক অবস্থা',brideMaritalStatus:'পাত্রীর বৈবাহিক অবস্থা',childrenBoys:'ছেলের সংখ্যা',childrenGirls:'মেয়ের সংখ্যা',prefAge:'প্রত্যাশিত বয়স',prefHeight:'প্রত্যাশিত উচ্চতা',prefArea:'প্রত্যাশিত এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদা'
+ economicStatus:'অর্থনৈতিক অবস্থা',monthlyIncome:'মাসিক আয় (টাকা)',incomeSource:'আয়ের উৎস',groomMaritalStatus:'পাত্রের বৈবাহিক অবস্থা',brideMaritalStatus:'পাত্রীর বৈবাহিক অবস্থা',childrenBoys:'ছেলের সংখ্যা',childrenGirls:'মেয়ের সংখ্যা',prefAge:'প্রত্যাশিত বয়স',prefHeight:'প্রত্যাশিত উচ্চতা',prefArea:'প্রত্যাশিত এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদা'
 };
 const SECTION_KEYS = [
  ['ব্যক্তিগত পরিচিতি',['applicantType','fullName','dob','ageField','nid','mobile','whatsapp','alternatePhone']],
@@ -805,7 +806,7 @@ const SECTION_KEYS = [
  ['অভিভাবক ও শারীরিক তথ্য',['guardianName','guardianRelation','guardianPhone','height','weight','complexion','physicalProblem','physicalProblemDetail']],
  ['পারিবারিক তথ্য',['fatherName','fatherJob','motherName','motherJob','brothers','brotherProfession','sisters','sisterProfession','siblingPosition']],
  ['দ্বীনী অবস্থা',['salah','parda','pardaDetail','mahram','avoidHaram','ownDeeniDetail','mazhab','fiqhDetail']],
- ['শিক্ষা ও অর্থনৈতিক তথ্য',['educationType','educationQualifications','educationDetail','economicStatus','incomeSource']],
+ ['শিক্ষা ও অর্থনৈতিক তথ্য',['educationType','educationQualifications','educationDetail','economicStatus','monthlyIncome','incomeSource']],
  ['বৈবাহিক অবস্থা ও সন্তানদের তথ্য',['groomMaritalStatus','brideMaritalStatus','childrenBoys','childrenGirls','prefAge','prefHeight','prefArea','prefEducation','extraRequirements']]
 ];
 function prettyValue(value) {
