@@ -1347,67 +1347,14 @@ async function deleteSitePromotion(id){if(!requireSuperAdmin()||!confirm('এই
 
 // ================= ADMIN: ACCESS REQUESTS =================
 async function loadAdminRequests() {
-  const el = document.getElementById('adminRequestsList');
-  if (!can('access_requests.view')) { el.innerHTML = '<div class="alert alert-error">আবেদন দেখার অনুমতি নেই।</div>'; return; }
-  el.innerHTML = 'লোড হচ্ছে...';
-  const {data, error} = await sb.rpc('admin_list_access_requests_display');
-  if (error) { el.innerHTML = `<div class="alert alert-error">${RH.esc(error.message)}</div>`; return; }
-  if (!data?.length) { el.innerHTML = '<div class="alert alert-info">কোনো আবেদন পাওয়া যায়নি।</div>'; return; }
-
-  el.innerHTML = data.map(r => {
-    const badge = r.status === 'approved' ? 'অনুমোদিত' : r.status === 'rejected' ? 'বাতিল' : r.status === 'expired' ? 'মেয়াদ শেষ' : 'অপেক্ষমাণ';
-    let buttons = '';
-    if (r.status === 'pending' && can('access_requests.approve')) buttons += `<button class="btn btn-small" onclick="approveAccessRequest('${r.id}')">অনুমোদন</button>`;
-    if (r.status === 'pending' && can('access_requests.reject')) buttons += `<button class="btn btn-small btn-danger" onclick="rejectAccessRequest('${r.id}')">বাতিল</button>`;
-    if ((r.status === 'approved' || r.status === 'expired') && can('access_requests.extend')) buttons += `<button class="btn btn-small btn-warning" onclick="extendAccessRequest('${r.id}')">মেয়াদ বাড়ান</button>`;
-    return `<div class="card">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <strong>আবেদন #${RH.esc(r.id.slice(0,8))}</strong><span class="badge ${r.status==='approved'?'badge-verified':r.status==='pending'?'badge-pending':'badge-rejected'}">${badge}</span>
-      </div>
-      <div class="request-card-details">
-        <p class="muted-small"><strong>সদস্য নিবন্ধন আইডি:</strong> <span class="id-short">${RH.esc(r.member_registration_code || 'তথ্য পাওয়া যায়নি')}</span></p>
-        <p class="muted-small"><strong>আবেদনকারী:</strong> ${RH.esc(r.requester_name || 'নাম পাওয়া যায়নি')}</p>
-        <p class="muted-small"><strong>মালিক:</strong> ${RH.esc(r.owner_name || 'নাম পাওয়া যায়নি')}</p>
-        ${r.message ? `<p><strong>বার্তা:</strong> ${RH.esc(r.message)}</p>` : ''}
-        ${r.admin_note ? `<p class="note">${RH.esc(r.admin_note)}</p>` : ''}
-        <div class="muted-small">জমা: ${RH.fmtDate(r.created_at)} ${r.expires_at ? '| মেয়াদ: '+RH.fmtDate(r.expires_at):''}</div>
-      </div>
-      ${r.status === 'approved' && r.expires_at ? `<div class="countdown-wrap" data-expires="${r.expires_at}" style="margin-top:.5rem">${renderCountdown(r.expires_at)}</div>` : ''}
-      <div class="admin-actions mt-1">${buttons || '<span class="muted-small">এখানে কোনো কার্যকর অনুমতি নেই।</span>'}</div>
-    </div>`;
-  }).join('');
+  const el=document.getElementById('adminRequestsList');
+  if(!can('access_requests.view')){el.innerHTML='<div class="alert alert-error">আবেদন দেখার অনুমতি নেই।</div>';return;}
+  el.innerHTML='লোড হচ্ছে...';
+  const {data,error}=await sb.rpc('admin_list_access_requests_display');
+  if(error){el.innerHTML='<div class="alert alert-error">'+RH.esc(error.message)+'</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="alert alert-info">কোনো আবেদন পাওয়া যায়নি।</div>';return;}
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>আবেদন আইডি</th><th>সদস্য আইডি</th><th>আবেদনকারী</th><th>বায়োডাটার মালিক</th><th>বার্তা</th><th>অবস্থা</th><th>জমার সময়</th><th>মেয়াদ</th><th>অ্যাডমিন নোট</th><th>কাজ</th></tr></thead><tbody>'+data.map(r=>{const badge=r.status==='approved'?'অনুমোদিত':r.status==='rejected'?'বাতিল':r.status==='expired'?'মেয়াদ শেষ':'অপেক্ষমাণ';let buttons='';if(r.status==='pending'&&can('access_requests.approve'))buttons+='<button class="btn btn-small" onclick="approveAccessRequest(\''+r.id+'\')">অনুমোদন</button> ';if(r.status==='pending'&&can('access_requests.reject'))buttons+='<button class="btn btn-small btn-danger" onclick="rejectAccessRequest(\''+r.id+'\')">বাতিল</button> ';if((r.status==='approved'||r.status==='expired')&&can('access_requests.extend'))buttons+='<button class="btn btn-small btn-warning" onclick="extendAccessRequest(\''+r.id+'\')">মেয়াদ বাড়ান</button>';return '<tr><td class="id-short">'+RH.esc(r.id.slice(0,8))+'</td><td>'+RH.esc(r.member_registration_code||'তথ্য পাওয়া যায়নি')+'</td><td>'+RH.esc(r.requester_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(r.owner_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(r.message||'—')+'</td><td>'+badge+'</td><td>'+RH.fmtDate(r.created_at)+'</td><td>'+(r.expires_at?RH.fmtDate(r.expires_at):'—')+(r.status==='approved'&&r.expires_at?'<div class="countdown-wrap" data-expires="'+r.expires_at+'">'+renderCountdown(r.expires_at)+'</div>':'')+'</td><td>'+RH.esc(r.admin_note||'—')+'</td><td>'+ (buttons||'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
   startAllCountdowns();
-}
-
-async function approveAccessRequest(id) {
-  if (!can('access_requests.approve')) return RH.toast('অনুমতি নেই।',false);
-  if (!confirm('অনুমোদন করলে আবেদনকারী ২৪ ঘণ্টার জন্য বায়োডাটা দেখতে পারবেন। অনুমোদন করবেন?')) return;
-  const {data,error} = await sb.rpc('admin_approve_access_request',{p_request_id:id,p_hours:24});
-  if (error) return RH.toast('অনুমোদন ব্যর্থ: '+error.message,false);
-  if (!data) return RH.toast('আবেদনটি আর অপেক্ষমাণ নেই।',false);
-  RH.toast('আবেদন অনুমোদিত হয়েছে।'); await loadAdminRequests(); await refreshAdminPendingNotifications();
-}
-
-async function rejectAccessRequest(id) {
-  if (!can('access_requests.reject')) return RH.toast('অনুমতি নেই।',false);
-  const note = prompt('বাতিলের কারণ লিখুন (ঐচ্ছিক):') || null;
-  const {error} = await sb.from('access_requests').update({
-    status:'rejected',admin_note:note,updated_at:new Date().toISOString()
-  }).eq('id',id).eq('status','pending');
-  if (error) return RH.toast('বাতিল ব্যর্থ: '+error.message,false);
-  RH.toast('আবেদন বাতিল করা হয়েছে।'); await loadAdminRequests(); await refreshAdminPendingNotifications();
-}
-
-async function extendAccessRequest(id) {
-  if (!can('access_requests.extend')) return RH.toast('অনুমতি নেই।',false);
-  const raw = prompt('কত ঘণ্টার জন্য নতুন করে মেয়াদ বাড়াবেন? (১–২৪ ঘণ্টা)','24');
-  if (raw === null) return;
-  const hours = Number(raw);
-  if (!Number.isInteger(hours) || hours < 1 || hours > 24) return RH.toast('১ থেকে ২৪ ঘণ্টার মধ্যে লিখুন।',false);
-  const {data,error} = await sb.rpc('admin_extend_access_request',{p_request_id:id,p_hours:hours});
-  if (error) return RH.toast('মেয়াদ বাড়ানো যায়নি: '+error.message,false);
-  if (!data) return RH.toast('এই আবেদনটি আর সক্রিয় নেই বা পাওয়া যায়নি।',false);
-  RH.toast('মেয়াদ বাড়ানো হয়েছে।'); await loadAdminRequests();
 }
 
 // ================= ADMIN: BIODATA REVIEW =================
@@ -1966,7 +1913,7 @@ async function loadAdminSupportTickets(){
  const el=document.getElementById('adminSupportTickets');if(!el||!currentSession?.user)return;el.innerHTML='লোড হচ্ছে...';
  const {data,error}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false}).limit(100);
  if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
- el.innerHTML=data?.length?data.map(t=>`<div class="card"><strong>${featureEscape(t.subject)}</strong> <span class="badge">${featureEscape(t.status)}</span><p>${featureEscape(t.message)}</p><textarea id="reply_${t.id}" placeholder="অ্যাডমিনের উত্তর">${featureEscape(t.admin_reply||'')}</textarea><select id="status_${t.id}"><option value="open">খোলা</option><option value="in_progress">চলমান</option><option value="resolved">সমাধান</option><option value="closed">বন্ধ</option></select><button class="btn btn-small mt-1" data-ticket-update="${t.id}">আপডেট</button></div>`).join(''):'<div class="alert alert-info">কোনো টিকিট নেই।</div>';
+ el.innerHTML=data?.length?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>টিকিট</th><th>সদস্য</th><th>বিবরণ</th><th>অবস্থা</th><th>অ্যাডমিনের উত্তর</th><th>জমার সময়</th><th>আপডেট</th></tr></thead><tbody>'+data.map(t=>'<tr><td>'+featureEscape(t.subject)+'</td><td class="id-short">'+featureEscape(t.user_id||'—')+'</td><td>'+featureEscape(t.message)+'</td><td><select id="status_'+t.id+'"><option value="open">খোলা</option><option value="in_progress">চলমান</option><option value="resolved">সমাধান</option><option value="closed">বন্ধ</option></select></td><td><textarea id="reply_'+t.id+'" rows="2" placeholder="অ্যাডমিনের উত্তর">'+featureEscape(t.admin_reply||'')+'</textarea></td><td>'+RH.fmtDate(t.created_at)+'</td><td><button class="btn btn-small" data-ticket-update="'+t.id+'">সংরক্ষণ</button></td></tr>').join('')+'</tbody></table></div>':'<div class="alert alert-info">কোনো টিকিট নেই।</div>';
  data?.forEach(t=>{const s=document.getElementById('status_'+t.id);if(s)s.value=t.status;});
  el.querySelectorAll('[data-ticket-update]').forEach(btn=>btn.addEventListener('click',()=>replySupportTicket(btn.dataset.ticketUpdate)));
 }
