@@ -1025,123 +1025,25 @@ async function loadHome() {
 }
 
 async function loadNotifications() {
-  const el = document.getElementById('notificationsList');
-  const { data, error } = await sb.from('notifications')
-    .select('*').eq('user_id', currentSession.user.id)
-    .order('created_at', { ascending: false }).limit(20);
-
-  if (error) {
-    el.innerHTML = `<div class="alert alert-error">${RH.esc(error.message)}</div>`;
-    return;
-  }
-  if (!data?.length) {
-    el.innerHTML = `<div class="alert alert-info">কোনো নোটিফিকেশন নেই।</div>`;
-    return;
-  }
-
-  el.innerHTML = data.map(n => `
-    <div class="notif-item ${n.is_read ? '' : 'unread'}">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3rem">
-        <strong>${RH.esc(n.title)}</strong>
-        <span style="font-size:.8rem;color:#45748a">${RH.fmtDate(n.created_at)}</span>
-      </div>
-      <div style="margin-top:.3rem">${RH.esc(n.message)}</div>
-    </div>`).join('');
-
-  const unreadIds = data.filter(n => !n.is_read).map(n => n.id);
-  if (unreadIds.length) {
-    const { error: uErr } = await sb.from('notifications')
-      .update({ is_read: true }).in('id', unreadIds);
-    if (uErr) console.warn('notify update:', uErr);
-  }
+  const el=document.getElementById('notificationsList');
+  const {data,error}=await sb.from('notifications').select('*').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(20);
+  if(error){el.innerHTML='<div class="alert alert-error">'+RH.esc(error.message)+'</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="alert alert-info">কোনো নোটিফিকেশন নেই।</div>';return;}
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>তারিখ ও সময়</th><th>বিষয়</th><th>বিস্তারিত</th><th>অবস্থা</th></tr></thead><tbody>'+data.map(n=>'<tr><td>'+RH.fmtDate(n.created_at)+'</td><td>'+RH.esc(n.title)+'</td><td>'+RH.esc(n.message)+'</td><td>'+(n.is_read?'পড়া হয়েছে':'নতুন')+'</td></tr>').join('')+'</tbody></table></div>';
+  const unreadIds=data.filter(n=>!n.is_read).map(n=>n.id);
+  if(unreadIds.length){const {error:uErr}=await sb.from('notifications').update({is_read:true}).in('id',unreadIds);if(uErr)console.warn('notify update:',uErr);}
 }
 
 async function loadBrowse() {
-  const el = document.getElementById('browseResults');
-  el.innerHTML = 'লোড হচ্ছে...';
-  const gender = document.getElementById('filterGender').value || null;
-  const division = document.getElementById('filterDivision').value || null;
-
-  const { data, error } = await sb.rpc('list_public_biodatas', {
-    p_gender: gender, p_division: division, p_limit: 50, p_offset: 0
-  });
-  if (error) {
-    el.innerHTML = `<div class="alert alert-error">${RH.esc(error.message)}</div>`;
-    return;
-  }
-  if (!data?.length) {
-    el.innerHTML = `<div class="alert alert-info">কোনো প্রার্থী পাওয়া যায়নি।</div>`;
-    return;
-  }
-
-  const {data:savedRows}=await sb.from('saved_biodata').select('biodata_id').eq('user_id',currentSession.user.id);
-  const savedIds=new Set((savedRows||[]).map(x=>x.biodata_id));
-  const district=(document.getElementById('filterDistrict')?.value||'').trim().toLocaleLowerCase();
-  const ageMin=Number(document.getElementById('filterAgeMin')?.value||0);
-  const ageMax=Number(document.getElementById('filterAgeMax')?.value||0);
-  const marital=(document.getElementById('filterMarital')?.value||'').trim().toLocaleLowerCase();
-  const education=(document.getElementById('filterEducation')?.value||'').trim().toLocaleLowerCase();
-  const filtered=(data||[]).filter(b=>{
-    const age=Number(b.age||0);
-    if(district&&!String(b.current_district||'').toLocaleLowerCase().includes(district))return false;
-    if(ageMin&&(!age||age<ageMin))return false;
-    if(ageMax&&(!age||age>ageMax))return false;
-    if(marital&&!String(b.marital_status||'').toLocaleLowerCase().includes(marital))return false;
-    if(education&&!String(b.education_type||'').toLocaleLowerCase().includes(education))return false;
-    return true;
-  });
-  if(!filtered.length){el.innerHTML='<div class="alert alert-info">এই শর্তে কোনো প্রার্থী পাওয়া যায়নি। ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।</div>';return;}
-  el.innerHTML = filtered.map(b => {
-    const typeLabel = {
-      male: 'পাত্র', female: 'পাত্রী',
-      boy_khunsha: 'ছেলে খুনসা', girl_khunsha: 'মেয়ে খুনসা'
-    }[b.applicant_type] || b.applicant_type;
-
-    const btnHtml = b.has_requested
-      ? '<span class="badge badge-pending">অনুরোধ পাঠানো হয়েছে</span>'
-      : `<button class="btn" style="padding:.5rem 1rem;font-size:.88rem"
-                 onclick="openRequest('${b.biodata_id}')">
-           <i class="fas fa-paper-plane"></i> বিস্তারিত দেখতে অনুরোধ
-         </button>`;
-
-    return `
-      <div class="candidate-card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
-          <div>
-            <span class="code-badge">${RH.esc(b.biodata_code_masked)}</span>
-            <span class="code-badge" style="background:#e8f3f0;color:#0f5132;margin-left:.3rem">${typeLabel}</span>
-          </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap">${btnHtml}<button class="btn btn-small saved-biodata-btn ${savedIds.has(b.biodata_id)?'is-saved':''}" onclick="toggleSavedBiodata('${b.biodata_id}',this)">${savedIds.has(b.biodata_id)?'<i class="fas fa-check"></i> সংরক্ষিত':'<i class="fas fa-bookmark"></i> সংরক্ষণ'}</button></div>
-        </div>
-        <div class="grid-2 mt-1" style="font-size:.88rem">
-          <div class="info-row"><strong>বয়স:</strong> ${b.age || '—'} বছর</div>
-          <div class="info-row"><strong>বিভাগ:</strong> ${RH.esc(b.current_division || '—')}</div>
-          <div class="info-row"><strong>জেলা:</strong> ${RH.esc(b.current_district || '—')}</div>
-          <div class="info-row"><strong>বৈবাহিক:</strong> ${RH.esc(b.marital_status || '—')}</div>
-          <div class="info-row"><strong>শিক্ষা:</strong> ${RH.esc(b.education_type || '—')}</div>
-          <div class="info-row"><strong>উচ্চতা:</strong> ${RH.esc(b.height || '—')}</div>
-          <div class="info-row"><strong>গায়ের রং:</strong> ${RH.esc(b.complexion || '—')}</div>
-        </div>
-      </div>`;
-  }).join('');
-}
-async function toggleSavedBiodata(biodataId,button){
- if(!currentSession?.user?.id)return RH.toast('আবার লগইন করুন।',false);
- const {data:existing,error:readError}=await sb.from('saved_biodata').select('id').eq('user_id',currentSession.user.id).eq('biodata_id',biodataId).maybeSingle();
- if(readError)return RH.toast('সংরক্ষণের অবস্থা যাচাই করা যায়নি: '+readError.message,false);
- if(existing){const {error}=await sb.from('saved_biodata').delete().eq('id',existing.id);if(error)return RH.toast('সংরক্ষণ থেকে সরানো যায়নি: '+error.message,false);if(button){button.classList.remove('is-saved');button.innerHTML='<i class="fas fa-bookmark"></i> সংরক্ষণ';}RH.toast('সংরক্ষিত তালিকা থেকে সরানো হয়েছে।');}
- else{const {error}=await sb.from('saved_biodata').insert({user_id:currentSession.user.id,biodata_id:biodataId});if(error)return RH.toast('সংরক্ষণ করা যায়নি: '+error.message,false);if(button){button.classList.add('is-saved');button.innerHTML='<i class="fas fa-check"></i> সংরক্ষিত';}RH.toast('বায়োডাটা সংরক্ষণ হয়েছে।');}
-}
-async function loadSavedBiodata(){
- const el=document.getElementById('savedBiodataList');if(!el||!currentSession?.user?.id)return;el.innerHTML='লোড হচ্ছে...';
- const {data:saved,error}=await sb.from('saved_biodata').select('id,biodata_id,created_at').eq('user_id',currentSession.user.id).order('created_at',{ascending:false});
- if(error){el.innerHTML=`<div class="alert alert-error">সংরক্ষিত তালিকা লোড হয়নি: ${RH.esc(error.message)}</div>`;return;}if(!saved?.length){el.innerHTML='<div class="alert alert-info">এখনো কোনো বায়োডাটা সংরক্ষণ করেননি। প্রার্থী খুঁজুন ট্যাব থেকে সংরক্ষণ করতে পারবেন।</div>';return;}
- const {data:all,error:e}=await sb.rpc('list_public_biodatas',{p_gender:null,p_division:null,p_limit:100,p_offset:0});if(e){el.innerHTML=`<div class="alert alert-error">তালিকা দেখানো যাচ্ছে না: ${RH.esc(e.message)}</div>`;return;}const ids=new Set(saved.map(x=>x.biodata_id));const rows=(all||[]).filter(x=>ids.has(x.biodata_id));if(!rows.length){el.innerHTML='<div class="alert alert-info">সংরক্ষিত প্রোফাইলগুলো বর্তমানে প্রকাশ্য তালিকায় নেই।</div>';return;}el.innerHTML=rows.map(b=>`<div class="candidate-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong class="code-badge">${RH.esc(b.biodata_code_masked||'বায়োডাটা')}</strong><button class="btn btn-small btn-secondary" onclick="toggleSavedBiodata('${b.biodata_id}');loadSavedBiodata()">তালিকা থেকে সরান</button></div><div class="grid-2 mt-1"><div class="info-row">বয়স: ${b.age||'—'} বছর</div><div class="info-row">বিভাগ: ${RH.esc(b.current_division||'—')}</div><div class="info-row">জেলা: ${RH.esc(b.current_district||'—')}</div><div class="info-row">শিক্ষা: ${RH.esc(b.education_type||'—')}</div></div><div class="mt-1"><button class="btn btn-small" onclick="openRequest('${b.biodata_id}')">বিস্তারিত দেখার অনুরোধ</button></div></div>`).join('');
-}
-async function loadProfileCompleteness(){
- const el=document.getElementById('profileCompletenessCard');if(!el||!currentSession?.user?.id)return;
- const {data,error}=await sb.from('biodata_records').select('id,full_name,dob,current_division,current_district,permanent_district,marital_status,form_data,status').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
- if(error||!data){el.classList.add('hidden');return;}const fd=data.form_data&&typeof data.form_data==='object'?data.form_data:{};const fields=[data.full_name,data.dob,data.current_division,data.current_district,data.permanent_district,data.marital_status,fd.fatherName,fd.motherName,fd.educationType,fd.salah,fd.parda,fd.prefAgeFrom||fd.prefAge,fd.prefArea,fd.extraRequirements];const done=fields.filter(v=>v!==null&&v!==undefined&&String(v).trim()!=='').length;const pct=Math.round(done/fields.length*100);el.classList.remove('hidden');el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong><i class="fas fa-chart-pie"></i> বায়োডাটা পূর্ণতার স্কোর</strong><strong style="color:#1e7e5e">${pct}%</strong></div><div class="smart-bar-track" style="height:14px;margin:9px 0"><div class="smart-bar-fill" style="width:${pct}%"></div></div><small class="text-muted">${done} / ${fields.length}টি গুরুত্বপূর্ণ তথ্য পূরণ করা হয়েছে। অসম্পূর্ণ তথ্য সম্পন্ন করলে প্রোফাইল আরও কার্যকর হবে।</small>`;
+  const el=document.getElementById('browseResults');el.innerHTML='লোড হচ্ছে...';
+  const gender=document.getElementById('filterGender').value||null,division=document.getElementById('filterDivision').value||null;
+  const {data,error}=await sb.rpc('list_public_biodatas',{p_gender:gender,p_division:division,p_limit:50,p_offset:0});
+  if(error){el.innerHTML='<div class="alert alert-error">'+RH.esc(error.message)+'</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="alert alert-info">কোনো প্রার্থী পাওয়া যায়নি।</div>';return;}
+  const district=(document.getElementById('filterDistrict')?.value||'').trim().toLocaleLowerCase(),ageMin=Number(document.getElementById('filterAgeMin')?.value||0),ageMax=Number(document.getElementById('filterAgeMax')?.value||0),marital=(document.getElementById('filterMarital')?.value||'').trim().toLocaleLowerCase(),education=(document.getElementById('filterEducation')?.value||'').trim().toLocaleLowerCase();
+  const filtered=data.filter(b=>{const age=Number(b.age||0);return (!district||String(b.current_district||'').toLocaleLowerCase().includes(district))&&(!ageMin||(age&&age>=ageMin))&&(!ageMax||(age&&age<=ageMax))&&(!marital||String(b.marital_status||'').toLocaleLowerCase().includes(marital))&&(!education||String(b.education_type||'').toLocaleLowerCase().includes(education));});
+  if(!filtered.length){el.innerHTML='<div class="alert alert-info">এই শর্তে কোনো প্রার্থী পাওয়া যায়নি।</div>';return;}
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>ধরন</th><th>বয়স</th><th>বিভাগ</th><th>জেলা</th><th>বৈবাহিক অবস্থা</th><th>শিক্ষা</th><th>উচ্চতা</th><th>গায়ের রং</th><th>কাজ</th></tr></thead><tbody>'+filtered.map(b=>{const typeLabel={male:'পাত্র',female:'পাত্রী',boy_khunsha:'ছেলে খুনসা',girl_khunsha:'মেয়ে খুনসা'}[b.applicant_type]||b.applicant_type;const action=b.has_requested?'<span class="badge badge-pending">অনুরোধ পাঠানো হয়েছে</span>':'<button class="btn btn-small" onclick="openRequest(\''+b.biodata_id+'\')">বিস্তারিত দেখতে অনুরোধ</button>';return '<tr><td>'+RH.esc(b.biodata_code_masked||'—')+'</td><td>'+RH.esc(typeLabel)+'</td><td>'+(b.age||'—')+'</td><td>'+RH.esc(b.current_division||'—')+'</td><td>'+RH.esc(b.current_district||'—')+'</td><td>'+RH.esc(b.marital_status||'—')+'</td><td>'+RH.esc(b.education_type||'—')+'</td><td>'+RH.esc(b.height||'—')+'</td><td>'+RH.esc(b.complexion||'—')+'</td><td>'+action+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 document.getElementById('searchBtn').addEventListener('click', loadBrowse);
 
@@ -1193,114 +1095,22 @@ document.getElementById('sendRequestBtn').addEventListener('click', async () => 
 
 // ============ আমার অনুরোধ ============
 async function loadMyRequests() {
-  const el = document.getElementById('myRequestsList');
-  el.innerHTML = 'লোড হচ্ছে...';
-
-  const { data, error } = await sb.from('access_requests')
-    .select('id, status, message, created_at, approved_at, expires_at, admin_note, biodata_id, biodata_records(biodata_code, applicant_type, current_district)')
-    .eq('requester_user_id', currentSession.user.id)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    el.innerHTML = `<div class="alert alert-error">${RH.esc(error.message)}</div>`;
-    return;
-  }
-  if (!data?.length) {
-    el.innerHTML = `<div class="alert alert-info">আপনি এখনো কোনো অনুরোধ পাঠাননি।</div>`;
-    return;
-  }
-
-  const statusMap = {
-    pending: '<span class="badge badge-pending">অ্যাডমিন যাচাই করছেন</span>',
-    approved: '<span class="badge badge-verified">✅ অনুমোদিত</span>',
-    rejected: '<span class="badge badge-rejected">❌ বাতিল</span>',
-    expired: '<span class="badge">⏰ মেয়াদ শেষ</span>'
-  };
-
-  el.innerHTML = data.map(r => `
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
-        <div>
-          <strong style="color:#0e4d64;font-size:1.05rem;font-family:monospace">
-            ${RH.esc(r.biodata_records?.biodata_code || '—')}
-          </strong>
-          <span style="color:#45748a;font-size:.88rem;margin-left:.6rem">
-            ${RH.esc(r.biodata_records?.current_district || '')}
-          </span>
-        </div>
-        <div>${statusMap[r.status] || r.status}</div>
-      </div>
-      ${r.message ? `<div style="margin-top:.5rem;font-size:.9rem;color:#45748a"><strong>আপনার বার্তা:</strong> ${RH.esc(r.message)}</div>` : ''}
-      ${r.admin_note ? `<div style="margin-top:.5rem;font-size:.9rem;background:#e7f1f7;padding:.4rem .7rem;border-radius:6px"><strong>অ্যাডমিন নোট:</strong> ${RH.esc(r.admin_note)}</div>` : ''}
-      
-      ${r.status === 'approved' && r.expires_at ? `
-        <div style="margin-top:.6rem" class="countdown-wrap" data-expires="${r.expires_at}">
-          ${renderCountdown(r.expires_at)}
-        </div>` : ''}
-      
-      <div style="margin-top:.5rem;font-size:.82rem;color:#7a95a5">
-        <i class="fas fa-clock"></i> পাঠানো: ${RH.fmtDate(r.created_at)}
-        ${r.approved_at ? ` &nbsp;|&nbsp; <i class="fas fa-check"></i> অনুমোদিত: ${RH.fmtDate(r.approved_at)}` : ''}
-      </div>
-      ${r.status === 'approved' ? `
-        <div class="mt-1">
-          <button class="btn" style="padding:.5rem 1rem;font-size:.9rem" onclick="showDetail('${r.biodata_id}')">
-            <i class="fas fa-eye"></i> বিস্তারিত দেখুন
-          </button>
-        </div>` : ''}
-      ${r.status === 'expired' ? `
-        <div class="mt-1">
-          <div class="alert alert-warning" style="font-size:.85rem;margin:0">
-            <i class="fas fa-info-circle"></i> মেয়াদ শেষ। আগ্রহী হলে অ্যাডমিনের সাথে যোগাযোগ করুন।
-          </div>
-        </div>` : ''}
-    </div>`).join('');
-
+  const el=document.getElementById('myRequestsList');el.innerHTML='লোড হচ্ছে...';
+  const {data,error}=await sb.from('access_requests').select('id,status,message,created_at,approved_at,expires_at,admin_note,biodata_id,biodata_records(biodata_code,applicant_type,current_district)').eq('requester_user_id',currentSession.user.id).order('created_at',{ascending:false});
+  if(error){el.innerHTML='<div class="alert alert-error">'+RH.esc(error.message)+'</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="alert alert-info">আপনি এখনো কোনো অনুরোধ পাঠাননি।</div>';return;}
+  const labels={pending:'অ্যাডমিন যাচাই করছেন',approved:'অনুমোদিত',rejected:'বাতিল',expired:'মেয়াদ শেষ'};
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>বায়োডাটা আইডি</th><th>জেলা</th><th>অবস্থা</th><th>আপনার বার্তা</th><th>অ্যাডমিন নোট</th><th>আবেদনের সময়</th><th>অনুমোদনের সময়/মেয়াদ</th><th>কাজ</th></tr></thead><tbody>'+data.map(r=>'<tr><td>'+RH.esc(r.biodata_records?.biodata_code||'—')+'</td><td>'+RH.esc(r.biodata_records?.current_district||'—')+'</td><td>'+RH.esc(labels[r.status]||r.status)+'</td><td>'+RH.esc(r.message||'—')+'</td><td>'+RH.esc(r.admin_note||'—')+'</td><td>'+RH.fmtDate(r.created_at)+'</td><td>'+(r.approved_at?RH.fmtDate(r.approved_at):'—')+(r.expires_at?'<div class="countdown-wrap" data-expires="'+r.expires_at+'">'+renderCountdown(r.expires_at)+'</div>':'')+'</td><td>'+(r.status==='approved'?'<button class="btn btn-small" onclick="showDetail(\''+r.biodata_id+'\')">বিস্তারিত</button>':r.status==='expired'?'মেয়াদ শেষ':'—')+'</td></tr>').join('')+'</tbody></table></div>';
   startAllCountdowns();
 }
 
 // ============ অনুমোদিত বায়োডাটা ============
 async function loadApproved() {
-  const el = document.getElementById('approvedList');
-  el.innerHTML = 'লোড হচ্ছে...';
-
-  const { data, error } = await sb.rpc('list_my_biodata_view_permissions');
-  if (error) {
-    el.innerHTML = `<div class="alert alert-error">${RH.esc(error.message)}</div>`;
-    return;
-  }
-  if (!data?.length) {
-    el.innerHTML = `<div class="alert alert-info">
-      এখনো কোনো সক্রিয় সাময়িক অনুমতি নেই।<br>
-      “প্রার্থী খুঁজুন” ট্যাব থেকে অনুরোধ পাঠান; অথবা এডমিন অনুমতি দিলে এখানে দেখা যাবে।
-    </div>`;
-    return;
-  }
-
-  el.innerHTML = data.map(b => `
-    <div class="access-card">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center">
-        <div>
-          <strong style="color:#0e4d64;font-size:1.1rem;font-family:monospace">${RH.esc(b.biodata_code)}</strong>
-          <span style="color:#45748a;font-size:.9rem;margin-left:.7rem">
-            ${RH.esc(b.current_district || '')} • ${RH.esc(b.current_division || '')}
-          </span>
-        </div>
-        <button class="btn" style="padding:.5rem 1rem;font-size:.9rem" onclick="showDetail('${b.biodata_id}')">
-          <i class="fas fa-eye"></i> বিস্তারিত
-        </button>
-      </div>
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.5rem">
-        <div class="countdown-wrap" data-expires="${b.expires_at || ''}">
-          ${b.expires_at ? renderCountdown(b.expires_at) : ''}
-        </div>
-        <div style="font-size:.82rem;color:#45748a">
-          <i class="fas fa-check-circle" style="color:#1e7e5e"></i>
-          অনুমোদিত: ${RH.fmtDate(b.approved_at)}
-        </div>
-      </div>
-    </div>`).join('');
-
+  const el=document.getElementById('approvedList');el.innerHTML='লোড হচ্ছে...';
+  const {data,error}=await sb.rpc('list_my_biodata_view_permissions');
+  if(error){el.innerHTML='<div class="alert alert-error">'+RH.esc(error.message)+'</div>';return;}
+  if(!data?.length){el.innerHTML='<div class="alert alert-info">এখনো কোনো সক্রিয় সাময়িক অনুমতি নেই। “প্রার্থী খুঁজুন” থেকে অনুরোধ পাঠান অথবা অ্যাডমিনের অনুমতির অপেক্ষা করুন।</div>';return;}
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>বায়োডাটা আইডি</th><th>জেলা</th><th>বিভাগ</th><th>অনুমোদনের সময়</th><th>অনুমতির মেয়াদ</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>'+data.map(b=>'<tr><td>'+RH.esc(b.biodata_code||'—')+'</td><td>'+RH.esc(b.current_district||'—')+'</td><td>'+RH.esc(b.current_division||'—')+'</td><td>'+RH.fmtDate(b.approved_at)+'</td><td>'+(b.expires_at?RH.fmtDate(b.expires_at):'নির্দিষ্ট নয়')+'</td><td><span class="badge badge-verified">অনুমোদিত</span><div class="countdown-wrap" data-expires="'+(b.expires_at||'')+'">'+(b.expires_at?renderCountdown(b.expires_at):'')+'</div></td><td><button class="btn btn-small" onclick="showDetail(\''+b.biodata_id+'\')">বিস্তারিত</button></td></tr>').join('')+'</tbody></table></div>';
   startAllCountdowns();
 }
 
@@ -2124,7 +1934,7 @@ async function loadSmartMatches(){
  if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
  if(!data?.length){el.innerHTML='<div class="alert alert-info">এখনো উপযুক্ত প্রার্থী পাওয়া যায়নি। নিজের বায়োডাটার পছন্দের তথ্য সম্পূর্ণ করুন।</div>';return;}
  window.__smartMatchCache={};data.forEach(b=>window.__smartMatchCache[b.biodata_id]=b);
- el.innerHTML=data.map(b=>`<article class="candidate-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong class="code-badge">${featureEscape(b.biodata_code_masked)}</strong><span class="badge badge-matched">মিল ${b.match_score}%</span></div><div class="grid-2 mt-1"><div class="info-row">বয়স: ${b.age||'—'}</div><div class="info-row">বিভাগ: ${featureEscape(b.current_division||'গোপন')}</div><div class="info-row">জেলা: ${featureEscape(b.current_district||'গোপন')}</div><div class="info-row">শিক্ষা: ${featureEscape(b.education_type||'গোপন')}</div><div class="info-row">বৈবাহিক অবস্থা: ${featureEscape(b.marital_status||'গোপন')}</div><div class="info-row">ভেরিফিকেশন: ${b.verification_status==='verified'?'যাচাইকৃত':'যাচাই হয়নি'}</div></div><div class="admin-actions mt-1"><button class="btn btn-small" onclick="openRequest('${b.biodata_id}')">বিস্তারিত দেখার অনুরোধ</button><button class="btn btn-small btn-secondary" onclick="addToCompareById('${b.biodata_id}')">তুলনা করুন</button></div></article>`).join('');
+ el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>মিলের স্কোর</th><th>বয়স</th><th>বিভাগ</th><th>জেলা</th><th>শিক্ষা</th><th>বৈবাহিক অবস্থা</th><th>ভেরিফিকেশন</th><th>কাজ</th></tr></thead><tbody>'+data.map(b=>'<tr><td>'+featureEscape(b.biodata_code_masked||'—')+'</td><td>'+b.match_score+'%</td><td>'+(b.age||'—')+'</td><td>'+featureEscape(b.current_division||'গোপন')+'</td><td>'+featureEscape(b.current_district||'গোপন')+'</td><td>'+featureEscape(b.education_type||'গোপন')+'</td><td>'+featureEscape(b.marital_status||'গোপন')+'</td><td>'+(b.verification_status==='verified'?'যাচাইকৃত':'যাচাই হয়নি')+'</td><td><button class="btn btn-small" onclick="openRequest(\''+b.biodata_id+'\')">অনুরোধ</button> <button class="btn btn-small btn-secondary" onclick="addToCompareById(\''+b.biodata_id+'\')">তুলনা</button></td></tr>').join('')+'</tbody></table></div>';
 }
 
 async function loadPrivacySettings(){
@@ -2149,7 +1959,7 @@ async function loadMySupportTickets(){
  const el=document.getElementById('mySupportTickets');if(!el||!currentSession?.user)return;
  const {data,error}=await sb.from('support_tickets').select('id,subject,message,status,admin_reply,created_at,updated_at').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(50);
  if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
- el.innerHTML=data?.length?data.map(t=>'<div class="card"><strong>'+featureEscape(t.subject)+'</strong> <span class="badge">'+featureEscape(t.status)+'</span><p>'+featureEscape(t.message)+'</p>'+(t.admin_reply?'<div class="note">অ্যাডমিনের উত্তর: '+featureEscape(t.admin_reply)+'</div>':'')+'</div>').join(''):'<div class="alert alert-info">কোনো টিকিট নেই।</div>';
+ el.innerHTML=data?.length?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>টিকিটের বিষয়</th><th>বিবরণ</th><th>অবস্থা</th><th>অ্যাডমিনের উত্তর</th><th>জমার সময়</th></tr></thead><tbody>'+data.map(t=>'<tr><td>'+featureEscape(t.subject)+'</td><td>'+featureEscape(t.message)+'</td><td>'+featureEscape(t.status)+'</td><td>'+featureEscape(t.admin_reply||'উত্তর অপেক্ষমাণ')+'</td><td>'+RH.fmtDate(t.created_at)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="alert alert-info">কোনো টিকিট নেই।</div>';
 }
 
 async function loadAdminSupportTickets(){
