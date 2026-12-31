@@ -474,8 +474,24 @@ loginBtn.addEventListener("click", async () => {
     '<i class="fas fa-spinner fa-spin"></i> যাচাই করা হচ্ছে...';
 
   try {
-    // Phone login through the secure phone-login Edge Function.
-    // Phone Provider and Twilio are not required for this method.
+    // একই মোবাইল নম্বরের সক্রিয় অ্যাডমিন পরিচয় থাকলে আগে সেটি যাচাই করি।
+    // পাসওয়ার্ড না মিললে সাধারণ সদস্য লগইন স্বাভাবিকভাবে চলবে।
+    const adminAttempt = await sb.functions.invoke("admin-login", {
+      body: { action: "login", identifier: phone, password: userPassword }
+    });
+    if (!adminAttempt.error && adminAttempt.data?.success && adminAttempt.data?.session?.access_token && adminAttempt.data?.session?.refresh_token) {
+      const { error: adminSessionError } = await sb.auth.setSession({
+        access_token: adminAttempt.data.session.access_token,
+        refresh_token: adminAttempt.data.session.refresh_token
+      });
+      if (adminSessionError) throw adminSessionError;
+      showMessage("সুপার অ্যাডমিন / অ্যাডমিন লগইন সফল হয়েছে।", "success");
+      location.replace("dashboard.html");
+      return;
+    }
+
+    // অ্যাডমিন পরিচয় যাচাই না হলে সদস্যের নিজস্ব অ্যাকাউন্ট দিয়ে লগইন।
+    // Phone Provider এবং Twilio প্রয়োজন নেই।
     const { data, error } = await sb.functions.invoke("phone-login", {
       body: {
         phone,
