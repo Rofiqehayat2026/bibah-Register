@@ -419,6 +419,15 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
     </div>
   </section>
 
+  <section id="adminBiodataDashboardShortcuts" class="admin-feature-launcher role-admin" aria-label="বায়োডাটা ব্যবস্থাপনার দ্রুত প্রবেশ">
+    <h2 class="section-title"><i class="fas fa-file-alt"></i> বায়োডাটা ব্যবস্থাপনা</h2>
+    <div class="admin-feature-grid">
+      <button type="button" class="admin-feature-card" title="অপেক্ষমাণ আবেদন" aria-label="অপেক্ষমাণ আবেদন" onclick="openAdminBiodataQueue('pending')"><i class="fas fa-hourglass-half" aria-hidden="true"></i><span class="admin-feature-label">অপেক্ষমাণ আবেদন</span></button>
+      <button type="button" class="admin-feature-card" title="সংশোধনের অপেক্ষায়" aria-label="সংশোধনের অপেক্ষায়" onclick="openAdminBiodataQueue('revision_requested')"><i class="fas fa-file-pen" aria-hidden="true"></i><span class="admin-feature-label">সংশোধনের অপেক্ষায়</span></button>
+      <button type="button" class="admin-feature-card" title="আগে অনুমোদিত বায়োডাটা" aria-label="আগে অনুমোদিত বায়োডাটা" onclick="openAdminBiodataQueue('approved')"><i class="fas fa-circle-check" aria-hidden="true"></i><span class="admin-feature-label">আগে অনুমোদিত বায়োডাটা</span></button>
+    </div>
+  </section>
+
   <section id="adminSummary" class="admin-summary" aria-label="ড্যাশবোর্ড সারাংশ">
     <div class="summary-card"><span class="summary-icon"><i class="fas fa-users"></i></span><div><small>মোট সদস্য</small><strong id="sumMembers">—</strong></div></div>
     <div class="summary-card"><span class="summary-icon"><i class="fas fa-heart"></i></span><div><small>বিবাহ সম্পন্ন</small><strong id="sumMarried">—</strong></div></div>
@@ -558,11 +567,6 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
         <button class="btn" onclick="searchAdminMembers()"><i class="fas fa-search"></i> সদস্য খুঁজুন</button>
       </div>
       <div id="adminMemberSearchResults" class="mt-2"></div>
-    </div>
-    <div class="admin-feature-grid admin-biodata-shortcuts mb-2" aria-label="বায়োডাটা তালিকার বিভাগ">
-      <button type="button" class="admin-feature-card" title="অপেক্ষমাণ আবেদন" aria-label="অপেক্ষমাণ আবেদন" onclick="loadAdminBiodata('pending')"><i class="fas fa-hourglass-half" aria-hidden="true"></i><span class="admin-feature-label">অপেক্ষমাণ আবেদন</span></button>
-      <button type="button" class="admin-feature-card" title="সংশোধনের অপেক্ষায়" aria-label="সংশোধনের অপেক্ষায়" onclick="loadAdminBiodata('revision_requested')"><i class="fas fa-file-pen" aria-hidden="true"></i><span class="admin-feature-label">সংশোধনের অপেক্ষায়</span></button>
-      <button type="button" class="admin-feature-card" title="আগে অনুমোদিত বায়োডাটা" aria-label="আগে অনুমোদিত বায়োডাটা" onclick="loadAdminBiodata('approved')"><i class="fas fa-circle-check" aria-hidden="true"></i><span class="admin-feature-label">আগে অনুমোদিত বায়োডাটা</span></button>
     </div>
     <div class="admin-actions mb-2">
       <button class="btn btn-small btn-secondary" onclick="loadAdminBiodata()"><i class="fas fa-rotate" aria-hidden="true"></i> রিফ্রেশ</button>
@@ -1372,6 +1376,14 @@ async function loadAdminRequests() {
   if(!data?.length){el.innerHTML='<div class="alert alert-info">কোনো আবেদন পাওয়া যায়নি।</div>';return;}
   el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>আবেদন আইডি</th><th>সদস্য আইডি</th><th>আবেদনকারী</th><th>বায়োডাটার মালিক</th><th>বার্তা</th><th>অবস্থা</th><th>জমার সময়</th><th>মেয়াদ</th><th>অ্যাডমিন নোট</th><th>কাজ</th></tr></thead><tbody>'+data.map(r=>{const badge=r.status==='approved'?'অনুমোদিত':r.status==='rejected'?'বাতিল':r.status==='expired'?'মেয়াদ শেষ':'অপেক্ষমাণ';let buttons='';if(r.status==='pending'&&can('access_requests.approve'))buttons+='<button class="btn btn-small" onclick="approveAccessRequest(\''+r.id+'\')">অনুমোদন</button> ';if(r.status==='pending'&&can('access_requests.reject'))buttons+='<button class="btn btn-small btn-danger" onclick="rejectAccessRequest(\''+r.id+'\')">বাতিল</button> ';if((r.status==='approved'||r.status==='expired')&&can('access_requests.extend'))buttons+='<button class="btn btn-small btn-warning" onclick="extendAccessRequest(\''+r.id+'\')">মেয়াদ বাড়ান</button>';return '<tr><td class="id-short">'+RH.esc(r.id.slice(0,8))+'</td><td>'+RH.esc(r.member_registration_code||'তথ্য পাওয়া যায়নি')+'</td><td>'+RH.esc(r.requester_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(r.owner_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(r.message||'—')+'</td><td>'+badge+'</td><td>'+RH.fmtDate(r.created_at)+'</td><td>'+(r.expires_at?RH.fmtDate(r.expires_at):'—')+(r.status==='approved'&&r.expires_at?'<div class="countdown-wrap" data-expires="'+r.expires_at+'">'+renderCountdown(r.expires_at)+'</div>':'')+'</td><td>'+RH.esc(r.admin_note||'—')+'</td><td>'+ (buttons||'—')+'</td></tr>';}).join('')+'</tbody></table></div>';
   startAllCountdowns();
+}
+
+// Dashboard shortcut: open the biodata review panel and load the selected queue.
+function openAdminBiodataQueue(status){
+  const tab=document.getElementById('tabAdminBiodata');
+  if(!tab||!can('biodata.verify')){if(typeof RH!=='undefined')RH.toast('বায়োডাটা যাচাইয়ের অনুমতি নেই।',false);return;}
+  tab.click();
+  loadAdminBiodata(status);
 }
 
 // ================= ADMIN: BIODATA REVIEW =================
