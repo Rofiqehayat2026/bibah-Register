@@ -894,6 +894,19 @@
 .side-links a i{display:none!important}
 .side-links a{padding-left:10px}
 
+
+        /* আইকনভিত্তিক প্রধান সেবা */
+        .icon-hub-subtitle{margin:-.35rem 0 1rem;color:var(--text-muted);font-size:.92rem}
+        .icon-feature-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+        .icon-feature-card{position:relative;min-height:178px;padding:22px 12px 18px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none;color:inherit;border:1px solid #dcebe3;border-radius:20px;background:linear-gradient(155deg,#fff 0%,#f4faf6 100%);box-shadow:0 7px 20px rgba(12,74,62,.07);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+        .icon-feature-card:hover,.icon-feature-card:focus-visible{transform:translateY(-4px);border-color:#8dbda7;box-shadow:0 13px 26px rgba(12,74,62,.13);outline:none}
+        .icon-feature-card .feature-icon{width:68px;height:68px;min-height:68px;margin:0 auto 5px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#e1f2e8,#c8e5d4);color:#116448;font-size:1.75rem;transition:transform .22s ease,background .22s ease,color .22s ease}
+        .icon-feature-card:hover .feature-icon,.icon-feature-card:focus-visible .feature-icon{background:linear-gradient(135deg,#146b53,#198265);color:#fff;transform:scale(1.06)}
+        .icon-feature-title{font-size:1.02rem;font-weight:800;color:#0c4a3e;line-height:1.4}
+        .icon-feature-desc{font-size:.82rem;color:#63766e;line-height:1.45}
+        .icon-feature-arrow{position:absolute;top:11px;right:12px;color:#8aa99a;font-size:.78rem}
+        @media(max-width:760px){.icon-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.icon-feature-card{min-height:158px;padding:18px 9px 14px}.icon-feature-card .feature-icon{width:60px;height:60px;min-height:60px;font-size:1.55rem}}
+        @media(max-width:360px){.icon-feature-card{min-height:145px}.icon-feature-title{font-size:.94rem}.icon-feature-desc{font-size:.76rem}}
 </style>
 </head>
 <body>
@@ -932,41 +945,34 @@
             <p>শরীয়তসম্মত বিবাহের উদ্দেশ্যে বায়োডাটা জমা দিন, সদস্য হিসেবে যুক্ত হোন এবং প্রয়োজনীয় কার্যক্রম পরিচালনা করুন।</p>
         </section>
 
-        <section class="feature-hub" aria-label="প্রধান সেবাসমূহ">
+        <section class="feature-hub icon-feature-hub" aria-label="প্রধান সেবাসমূহ">
             <h2 class="section-title"><i class="fas fa-th-large"></i> আমাদের সেবাসমূহ</h2>
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <div>
-                        <div class="feature-icon"><i class="fas fa-user-plus"></i></div>
-                        <h3>রেজিস্ট্রেশন ও বায়োডাটা জমা</h3>
-                        <p>নতুন হলে প্রথমে সদস্য অ্যাকাউন্ট তৈরি করুন। ইতোমধ্যে লগইন করা সদস্য সরাসরি বায়োডাটা ফরমে যেতে পারবেন।</p>
-                    </div>
-                    <a class="feature-link primary" href="register.html" id="registrationBiodataLink">রেজিস্ট্রেশন শুরু করুন</a>
-                </div>
-                <div class="feature-card">
-                    <div>
-                        <div class="feature-icon"><i class="fas fa-sign-in-alt"></i></div>
-                        <h3>সদস্য লগইন</h3>
-                        <p>আপনার অ্যাকাউন্টে প্রবেশ করে সদস্য কার্যক্রম পরিচালনা করুন।</p>
-                    </div>
-                    <a class="feature-link" href="login.html">লগইন করুন</a>
-                </div>
-                <div class="feature-card">
-                    <div>
-                        <div class="feature-icon"><i class="fas fa-users"></i></div>
-                        <h3>সদস্য ড্যাশবোর্ড</h3>
-                        <p>প্রার্থী অনুসন্ধান, বিস্তারিত দেখার অনুরোধ ও নিজের কার্যক্রম দেখুন।</p>
-                    </div>
-                    <a class="feature-link" href="dashboard.html">ড্যাশবোর্ডে যান</a>
-                </div>
-                <div class="feature-card">
-                    <div>
-                        <div class="feature-icon"><i class="fas fa-user-shield"></i></div>
-                        <h3>প্রশাসনিক প্যানেল</h3>
-                        <p>অনুমোদিত কর্তৃপক্ষের জন্য প্রশাসনিক কার্যক্রম।</p>
-                    </div>
-                    <a class="feature-link" href="admin-login.html">অ্যাডমিন লগইন</a>
-                </div>
+            <p class="icon-hub-subtitle">আপনার প্রয়োজনীয় সেবাটি বেছে নিন</p>
+            <div class="feature-grid icon-feature-grid">
+                <a class="feature-card icon-feature-card" href="register.html" id="registrationBiodataLink" aria-label="রেজিস্ট্রেশন ও বায়োডাটা জমা">
+                    <span class="feature-icon"><i class="fas fa-user-plus"></i></span>
+                    <span class="icon-feature-title">রেজিস্ট্রেশন</span>
+                    <span class="icon-feature-desc">সদস্য হোন ও বায়োডাটা জমা দিন</span>
+                    <span class="icon-feature-arrow"><i class="fas fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="feature-card icon-feature-card" href="login.html" aria-label="সদস্য লগইন">
+                    <span class="feature-icon"><i class="fas fa-right-to-bracket"></i></span>
+                    <span class="icon-feature-title">সদস্য লগইন</span>
+                    <span class="icon-feature-desc">নিজের অ্যাকাউন্টে প্রবেশ করুন</span>
+                    <span class="icon-feature-arrow"><i class="fas fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="feature-card icon-feature-card" href="dashboard.html" aria-label="সদস্য ড্যাশবোর্ড">
+                    <span class="feature-icon"><i class="fas fa-users"></i></span>
+                    <span class="icon-feature-title">সদস্য ড্যাশবোর্ড</span>
+                    <span class="icon-feature-desc">সেবা ও সদস্য কার্যক্রম পরিচালনা</span>
+                    <span class="icon-feature-arrow"><i class="fas fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a class="feature-card icon-feature-card" href="admin-login.html" aria-label="প্রশাসনিক প্যানেল">
+                    <span class="feature-icon"><i class="fas fa-user-shield"></i></span>
+                    <span class="icon-feature-title">অ্যাডমিন প্যানেল</span>
+                    <span class="icon-feature-desc">অনুমোদিত প্রশাসনিক প্রবেশ</span>
+                    <span class="icon-feature-arrow"><i class="fas fa-arrow-up-right-from-square"></i></span>
+                </a>
             </div>
         </section>
         </div><aside class="notice-sidebar" aria-label="নোটিশ ও গুরুত্বপূর্ণ লিংক">
