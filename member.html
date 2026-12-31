@@ -1617,7 +1617,7 @@ async function loadAuditLogs() {
   });
   window.__compareBiodata=window.__compareBiodata||[];window.__smartMatchCache=window.__smartMatchCache||{};
   window.addEventListener('load',()=>{
-    if(document.body.classList.contains('member-page')){
+    if(document.body.classList.contains('member-page')){showAccessExpiryReminders().catch(console.warn);
       adminItems.forEach(([id])=>{const b=document.querySelector('[data-tab="'+id+'"]');if(b)b.classList.add('hidden');});
     }else{
       memberItems.forEach(([id])=>{const b=document.querySelector('[data-tab="'+id+'"]');if(b)b.classList.add('hidden');});
@@ -1683,9 +1683,21 @@ async function replySupportTicket(id){
 }
 async function loadVerificationQueue(){
  const el=document.getElementById('verificationQueue');if(!el||!currentSession?.user)return;el.innerHTML='লোড হচ্ছে...';
- const {data,error}=await sb.from('biodata_records').select('id,biodata_code,full_name,applicant_type,current_district,status,verification_status,verified_at').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await sb.rpc('admin_list_verification_queue',{p_limit:100});
  if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
  el.innerHTML=data?.length?'<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য</th><th>বায়োডাটা</th><th>যাচাই</th><th>কাজ</th></tr></thead><tbody>'+data.map(b=>'<tr><td>'+featureEscape(b.full_name)+'<br>'+featureEscape(b.biodata_code)+'</td><td>'+featureEscape(b.current_district||'—')+'</td><td>'+featureEscape(b.verification_status)+'</td><td><button class="btn btn-small" onclick="setProfileVerification(\''+b.id+'\',\'verified\')">ভেরিফাই</button> <button class="btn btn-small btn-secondary" onclick="setProfileVerification(\''+b.id+'\',\'unverified\')">বাতিল</button></td></tr>').join('')+'</tbody></table></div>':'<div class="alert alert-info">কোনো বায়োডাটা নেই।</div>';
+}
+
+async function showAccessExpiryReminders(){
+ if(!document.body.classList.contains('member-page')||!currentSession?.user)return;
+ const now=new Date(),until=new Date(now.getTime()+24*60*60*1000);
+ const {data,error}=await sb.from('access_requests').select('id,biodata_id,expires_at,status').eq('requester_user_id',currentSession.user.id).eq('status','approved').gt('expires_at',now.toISOString()).lte('expires_at',until.toISOString()).order('expires_at',{ascending:true});
+ if(error){console.warn('Access expiry reminder:',error.message);return;}
+ const old=document.getElementById('accessExpiryReminder');if(old)old.remove();
+ if(!data?.length)return;
+ const box=document.createElement('div');box.id='accessExpiryReminder';box.className='alert alert-info';
+ box.innerHTML='<strong><i class="fas fa-hourglass-half"></i> অনুমতির মেয়াদ শেষ হওয়ার স্মরণিকা</strong><div class="mt-1">'+data.map(x=>'একটি বায়োডাটা দেখার অনুমতির মেয়াদ শেষ হবে: '+featureEscape(new Date(x.expires_at).toLocaleString('bn-BD'))).join('<br>')+'</div>';
+ document.getElementById('panel-home')?.prepend(box);
 }
 async function setProfileVerification(id,status){
  const {error}=await sb.rpc('admin_set_biodata_verification',{p_biodata_id:id,p_status:status});
