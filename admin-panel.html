@@ -405,6 +405,22 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
 .admin-biodata-table .biodata-row-details[open]{min-width:280px;max-width:440px;text-align:left}
 .admin-biodata-table .biodata-row-details[open] .preview-row{text-align:left}
 .admin-biodata-table td .btn,.admin-biodata-table td .admin-print-btn{max-width:100%;white-space:normal;line-height:1.35}
+
+/* Premium soft-3D visual system for all admin feature surfaces */
+body.admin-page{background:radial-gradient(ellipse at 12% 0%,rgba(210,231,215,.58),transparent 38%),linear-gradient(145deg,#f4f7f2 0%,#edf3ef 52%,#f7f5ee 100%)}
+body.admin-page .admin-feature-card{border:1px solid rgba(255,255,255,.95);background:linear-gradient(145deg,#ffffff 0%,#f5f8f3 48%,#e9f0e9 100%);box-shadow:10px 10px 22px rgba(28,67,49,.10),-7px -7px 18px rgba(255,255,255,.92),inset 0 1px 0 rgba(255,255,255,.98)}
+body.admin-page .admin-feature-card i{background:linear-gradient(145deg,#fdfcf7 0%,#e4eddf 55%,#d7e3d6 100%);box-shadow:4px 4px 9px rgba(29,72,52,.12),-3px -3px 8px rgba(255,255,255,.95),inset 0 1px 0 #fff;border:1px solid rgba(255,255,255,.9)}
+body.admin-page .admin-feature-card:hover,body.admin-page .admin-feature-card:focus-visible{transform:translateY(-5px);box-shadow:13px 15px 28px rgba(28,67,49,.16),-6px -6px 16px rgba(255,255,255,.95),inset 0 1px 0 #fff}
+body.admin-page .summary-card,body.admin-page .smart-card,body.admin-page .card,body.admin-page .candidate-card,body.admin-page .access-card{border:1px solid rgba(255,255,255,.95);box-shadow:8px 9px 20px rgba(26,67,49,.075),-5px -5px 14px rgba(255,255,255,.85),inset 0 1px 0 rgba(255,255,255,.95);transition:transform .18s ease,box-shadow .18s ease}
+body.admin-page .summary-card{background:linear-gradient(145deg,#fff 0%,#fbfaf4 100%);border-color:#eee6d4;border-radius:16px;padding:14px}
+body.admin-page .summary-icon{box-shadow:inset 2px 2px 5px rgba(105,83,38,.10),2px 2px 6px rgba(105,83,38,.08);border:1px solid rgba(255,255,255,.85)}
+body.admin-page .smart-card{background:linear-gradient(145deg,#fff,#f2f7f2);border-radius:16px}
+body.admin-page .card:hover,body.admin-page .candidate-card:hover,body.admin-page .access-card:hover{transform:translateY(-2px);box-shadow:11px 13px 24px rgba(26,67,49,.10),-4px -4px 12px rgba(255,255,255,.9)}
+body.admin-page .admin-table-wrap{border-radius:15px;box-shadow:5px 6px 16px rgba(26,67,49,.06);border-color:#dce8df}
+body.admin-page .admin-table th{background:linear-gradient(180deg,#edf4ed,#e4eee5)}
+body.admin-page .btn{box-shadow:0 4px 9px rgba(20,82,57,.13);transition:transform .16s ease,box-shadow .16s ease}
+body.admin-page .btn:hover{transform:translateY(-2px);box-shadow:0 7px 14px rgba(20,82,57,.18)}
+@media(prefers-reduced-motion:reduce){body.admin-page .summary-card,body.admin-page .smart-card,body.admin-page .card,body.admin-page .candidate-card,body.admin-page .access-card,body.admin-page .btn{transition:none}}
 </style>
 </head>
 <body class="admin-page">
@@ -822,6 +838,8 @@ async function loadAdminSummary(){
     try { await sb.rpc('expire_old_access_requests'); } catch (e) { console.warn(e); }
     await Promise.all([loadHome(), loadNotifications(), loadProfileCompleteness(), loadSavedBiodata()]);
   } else {
+    // অ্যাডমিন প্যানেল প্রথমবার খুললেই সারাংশ দেখাবে; শুধু মেনুতে ক্লিকের অপেক্ষা করবে না।
+    await loadAdminSummary();
     if (can('access_requests.view')) await loadAdminRequests();
     if (can('access_requests.view') || can('access_requests.approve') || can('access_requests.extend')) await loadAdminViewPermissions();
     if (can('biodata.verify')) await loadAdminBiodata('pending');
