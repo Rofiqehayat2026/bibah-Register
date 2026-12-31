@@ -1565,5 +1565,132 @@ async function loadAuditLogs() {
 }
 
 </script>
+
+<script>
+/* নতুন সদস্য ও প্রশাসনিক ফিচারসমূহ */
+(function(){
+  const nav=document.getElementById('dashboardSidebar');
+  if(!nav)return;
+  const memberItems=[
+    ['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং','member'],
+    ['member-compare','fa-scale-balanced','বায়োডাটা তুলনা','member'],
+    ['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস','member'],
+    ['member-support','fa-headset','সহায়তা / অভিযোগ','member']
+  ];
+  const adminItems=[
+    ['admin-verify','fa-user-check','প্রোফাইল ভেরিফিকেশন','admin'],
+    ['admin-support','fa-ticket','সাপোর্ট টিকিট','admin']
+  ];
+  [...memberItems,...adminItems].forEach(([id,ico,label,role])=>{
+    if(document.querySelector('[data-tab="'+id+'"]'))return;
+    const b=document.createElement('button');b.type='button';b.className='tab-btn role-'+role;
+    b.dataset.tab=id;b.innerHTML='<i class="fas '+ico+'"></i> '+label;
+    nav.appendChild(b);
+  });
+  const panels=[
+    ['member-matches','<div class="section-title"><i class="fas fa-wand-magic-sparkles"></i> আপনার পছন্দের সঙ্গে মিল থাকা প্রার্থী</div><p class="text-muted">বয়স, এলাকা, শিক্ষা, বৈবাহিক অবস্থা ও ভেরিফিকেশন বিবেচনায় মিলের স্কোর দেখানো হবে।</p><button class="btn btn-secondary mb-2" onclick="loadSmartMatches()">রিফ্রেশ</button><div id="smartMatchesList">লোড হচ্ছে...</div>'],
+    ['member-compare','<div class="section-title"><i class="fas fa-scale-balanced"></i> বায়োডাটা তুলনা</div><p class="text-muted">স্মার্ট ম্যাচিং বা প্রার্থী তালিকা থেকে সর্বোচ্চ ৩টি প্রোফাইল তুলনার জন্য নির্বাচন করুন।</p><div id="compareSelection" class="alert alert-info">এখনো কোনো প্রোফাইল নির্বাচন করা হয়নি।</div><div id="compareResults"></div>'],
+    ['member-privacy','<div class="section-title"><i class="fas fa-user-lock"></i> আমার প্রাইভেসি নিয়ন্ত্রণ</div><p class="text-muted">প্রাথমিক প্রোফাইলে কোন তথ্য দেখানো হবে এবং বিস্তারিত দেখার অনুরোধ গ্রহণ করবেন কি না নিয়ন্ত্রণ করুন।</p><div id="privacySettingsBox">লোড হচ্ছে...</div>'],
+    ['member-support','<div class="section-title"><i class="fas fa-headset"></i> সহায়তা ও অভিযোগ</div><div class="card"><div class="form-group"><label>বিষয়</label><input id="ticketSubject" maxlength="160" placeholder="সমস্যার সংক্ষিপ্ত শিরোনাম"></div><div class="form-group"><label>বিস্তারিত</label><textarea id="ticketMessage" rows="4" maxlength="5000" placeholder="সমস্যাটি বিস্তারিত লিখুন (কমপক্ষে ১০ অক্ষর)"></textarea></div><button class="btn" onclick="submitSupportTicket()">টিকিট জমা দিন</button></div><div class="section-title">আমার টিকিট</div><div id="mySupportTickets">লোড হচ্ছে...</div>'],
+    ['admin-verify','<div class="section-title"><i class="fas fa-user-check"></i> প্রোফাইল ভেরিফিকেশন</div><p class="text-muted">যাচাইকৃত তথ্যের ভিত্তিতে ভেরিফিকেশন স্ট্যাটাস দিন।</p><button class="btn btn-secondary mb-2" onclick="loadVerificationQueue()">রিফ্রেশ</button><div id="verificationQueue">লোড হচ্ছে...</div>'],
+    ['admin-support','<div class="section-title"><i class="fas fa-ticket"></i> সদস্যদের সাপোর্ট টিকিট</div><button class="btn btn-secondary mb-2" onclick="loadAdminSupportTickets()">রিফ্রেশ</button><div id="adminSupportTickets">লোড হচ্ছে...</div>']
+  ];
+  panels.forEach(([id,html])=>{
+    if(document.getElementById('panel-'+id))return;
+    const section=document.createElement('section');section.className='tab-panel';section.id='panel-'+id;section.innerHTML=html;
+    document.querySelector('.container')?.appendChild(section);
+  });
+  document.querySelectorAll('#dashboardSidebar [data-tab^="member-"],#dashboardSidebar [data-tab^="admin-"]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(btn.classList.contains('hidden'))return;
+      document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+      btn.classList.add('active');document.getElementById('panel-'+btn.dataset.tab)?.classList.add('active');
+      if(typeof closeDashboardSidebar==='function')closeDashboardSidebar();
+      if(btn.dataset.tab==='member-matches')loadSmartMatches();
+      if(btn.dataset.tab==='member-compare')renderCompare();
+      if(btn.dataset.tab==='member-privacy')loadPrivacySettings();
+      if(btn.dataset.tab==='member-support')loadMySupportTickets();
+      if(btn.dataset.tab==='admin-verify')loadVerificationQueue();
+      if(btn.dataset.tab==='admin-support')loadAdminSupportTickets();
+    });
+  });
+  window.__compareBiodata=window.__compareBiodata||[];
+  window.addEventListener('load',()=>{
+    if(document.body.classList.contains('member-page')){
+      adminItems.forEach(([id])=>{const b=document.querySelector('[data-tab="'+id+'"]');if(b)b.classList.add('hidden');});
+    }else{
+      memberItems.forEach(([id])=>{const b=document.querySelector('[data-tab="'+id+'"]');if(b)b.classList.add('hidden');});
+    }
+  });
+})();
+function featureEscape(v){return (typeof RH!=='undefined'&&RH.esc)?RH.esc(v??'') : String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function addToCompare(b){
+ const arr=window.__compareBiodata||(window.__compareBiodata=[]);
+ if(arr.some(x=>x.biodata_id===b.biodata_id))return;
+ if(arr.length>=3){RH.toast('একসঙ্গে সর্বোচ্চ ৩টি প্রোফাইল তুলনা করা যাবে।',false);return;}
+ arr.push(b);RH.toast('তুলনার তালিকায় যোগ হয়েছে।');
+ const p=document.getElementById('panel-member-compare');if(p?.classList.contains('active'))renderCompare();
+}
+function renderCompare(){
+ const arr=window.__compareBiodata||[],el=document.getElementById('compareSelection'),out=document.getElementById('compareResults');if(!el||!out)return;
+ el.innerHTML=arr.length?arr.map(x=>'<span class="badge badge-matched">'+featureEscape(x.biodata_code_masked)+' · '+x.match_score+'%</span>').join(' '):'এখনো কোনো প্রোফাইল নির্বাচন করা হয়নি।';
+ out.innerHTML=arr.length?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>বৈশিষ্ট্য</th>'+arr.map(x=>'<th>'+featureEscape(x.biodata_code_masked)+'</th>').join('')+'</tr></thead><tbody>'+[['মিলের স্কোর','match_score'],['বয়স','age'],['বিভাগ','current_division'],['জেলা','current_district'],['বৈবাহিক অবস্থা','marital_status'],['শিক্ষা','education_type'],['ভেরিফিকেশন','verification_status']].map(([label,key])=>'<tr><th>'+label+'</th>'+arr.map(x=>'<td>'+featureEscape(key==='match_score'?x[key]+'%':(x[key]||'তথ্য গোপন/নেই'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><button class="btn btn-secondary mt-2" onclick="window.__compareBiodata=[];renderCompare()">তালিকা পরিষ্কার</button>':'';
+}
+async function loadSmartMatches(){
+ const el=document.getElementById('smartMatchesList');if(!el||!currentSession?.user)return;el.innerHTML='ম্যাচিং বিশ্লেষণ হচ্ছে...';
+ const {data,error}=await sb.rpc('member_smart_matches',{p_limit:60});
+ if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
+ if(!data?.length){el.innerHTML='<div class="alert alert-info">এখনো উপযুক্ত প্রার্থী পাওয়া যায়নি। নিজের বায়োডাটার পছন্দের তথ্য সম্পূর্ণ করুন।</div>';return;}
+ el.innerHTML=data.map(b=>'<article class="candidate-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong class="code-badge">'+featureEscape(b.biodata_code_masked)+'</strong><span class="badge badge-matched">মিল '+b.match_score+'%</span></div><div class="grid-2 mt-1"><div class="info-row">বয়স: '+(b.age||'—')+'</div><div class="info-row">বিভাগ: '+featureEscape(b.current_division||'গোপন')+'</div><div class="info-row">জেলা: '+featureEscape(b.current_district||'গোপন')+'</div><div class="info-row">শিক্ষা: '+featureEscape(b.education_type||'গোপন')+'</div><div class="info-row">বৈবাহিক অবস্থা: '+featureEscape(b.marital_status||'গোপন')+'</div><div class="info-row">ভেরিফিকেশন: '+(b.verification_status==='verified'?'যাচাইকৃত':'যাচাই হয়নি')+'</div></div><div class="admin-actions mt-1"><button class="btn btn-small" onclick="openRequest(\''+b.biodata_id+'\')">বিস্তারিত দেখার অনুরোধ</button><button class="btn btn-small btn-secondary" onclick="addToCompare('+JSON.stringify(b).replace(/</g,'\\u003c')+')">তুলনা করুন</button></div></article>').join('');
+}
+async function loadPrivacySettings(){
+ const el=document.getElementById('privacySettingsBox');if(!el||!currentSession?.user)return;
+ const {data,error}=await sb.from('member_privacy_settings').select('*').eq('user_id',currentSession.user.id).maybeSingle();
+ if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
+ const v=data||{show_district:true,show_education:true,show_marital_status:true,allow_biodata_requests:true};
+ el.innerHTML='<div class="card">'+[['show_district','জেলা/বিভাগ দেখান'],['show_education','শিক্ষাগত যোগ্যতা দেখান'],['show_marital_status','বৈবাহিক অবস্থা দেখান'],['allow_biodata_requests','বায়োডাটা দেখার অনুরোধ গ্রহণ করুন']].map(([k,l])=>'<label class="perm-row"><span>'+l+'</span><input type="checkbox" id="privacy_'+k+'" '+(v[k]?'checked':'')+'></label>').join('')+'<button class="btn mt-2" onclick="savePrivacySettings()">সেটিংস সংরক্ষণ</button></div>';
+}
+async function savePrivacySettings(){
+ const payload={user_id:currentSession.user.id,show_district:document.getElementById('privacy_show_district').checked,show_education:document.getElementById('privacy_show_education').checked,show_marital_status:document.getElementById('privacy_show_marital_status').checked,allow_biodata_requests:document.getElementById('privacy_allow_biodata_requests').checked,updated_at:new Date().toISOString()};
+ const {error}=await sb.from('member_privacy_settings').upsert(payload,{onConflict:'user_id'});if(error)return RH.toast('সংরক্ষণ হয়নি: '+error.message,false);RH.toast('প্রাইভেসি সেটিংস সংরক্ষণ হয়েছে।');
+}
+async function submitSupportTicket(){
+ const subject=document.getElementById('ticketSubject')?.value.trim(),message=document.getElementById('ticketMessage')?.value.trim();
+ if(!subject||subject.length<3||!message||message.length<10)return RH.toast('বিষয় ও কমপক্ষে ১০ অক্ষরের বিস্তারিত লিখুন।',false);
+ const {error}=await sb.from('support_tickets').insert({user_id:currentSession.user.id,subject,message});
+ if(error)return RH.toast('টিকিট জমা হয়নি: '+error.message,false);
+ document.getElementById('ticketSubject').value='';document.getElementById('ticketMessage').value='';RH.toast('সাপোর্ট টিকিট জমা হয়েছে।');loadMySupportTickets();
+}
+async function loadMySupportTickets(){
+ const el=document.getElementById('mySupportTickets');if(!el||!currentSession?.user)return;
+ const {data,error}=await sb.from('support_tickets').select('id,subject,message,status,admin_reply,created_at,updated_at').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(50);
+ if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
+ el.innerHTML=data?.length?data.map(t=>'<div class="card"><strong>'+featureEscape(t.subject)+'</strong> <span class="badge">'+featureEscape(t.status)+'</span><p>'+featureEscape(t.message)+'</p>'+(t.admin_reply?'<div class="note">অ্যাডমিনের উত্তর: '+featureEscape(t.admin_reply)+'</div>':'')+'</div>').join(''):'<div class="alert alert-info">কোনো টিকিট নেই।</div>';
+}
+async function loadAdminSupportTickets(){
+ const el=document.getElementById('adminSupportTickets');if(!el||!currentSession?.user)return;el.innerHTML='লোড হচ্ছে...';
+ const {data,error}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false}).limit(100);
+ if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
+ el.innerHTML=data?.length?data.map(t=>'<div class="card"><strong>'+featureEscape(t.subject)+'</strong> <span class="badge">'+featureEscape(t.status)+'</span><p>'+featureEscape(t.message)+'</p><textarea id="reply_'+t.id+'" placeholder="অ্যাডমিনের উত্তর">'+featureEscape(t.admin_reply||'')+'</textarea><select id="status_'+t.id+'"><option value="open">খোলা</option><option value="in_progress">চলমান</option><option value="resolved">সমাধান</option><option value="closed">বন্ধ</option></select><button class="btn btn-small mt-1" onclick="replySupportTicket(\''+t.id+'\')">আপডেট</button></div>').join(''):'<div class="alert alert-info">কোনো টিকিট নেই।</div>';
+ data?.forEach(t=>{const s=document.getElementById('status_'+t.id);if(s)s.value=t.status;});
+}
+async function replySupportTicket(id){
+ const status=document.getElementById('status_'+id).value,admin_reply=document.getElementById('reply_'+id).value.trim();
+ const {error}=await sb.from('support_tickets').update({status,admin_reply,updated_at:new Date().toISOString(),resolved_at:['resolved','closed'].includes(status)?new Date().toISOString():null}).eq('id',id);
+ if(error)return RH.toast('আপডেট হয়নি: '+error.message,false);RH.toast('টিকিট আপডেট হয়েছে।');loadAdminSupportTickets();
+}
+async function loadVerificationQueue(){
+ const el=document.getElementById('verificationQueue');if(!el||!currentSession?.user)return;el.innerHTML='লোড হচ্ছে...';
+ const {data,error}=await sb.from('biodata_records').select('id,biodata_code,full_name,applicant_type,current_district,status,verification_status,verified_at').order('created_at',{ascending:false}).limit(100);
+ if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
+ el.innerHTML=data?.length?'<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য</th><th>বায়োডাটা</th><th>যাচাই</th><th>কাজ</th></tr></thead><tbody>'+data.map(b=>'<tr><td>'+featureEscape(b.full_name)+'<br>'+featureEscape(b.biodata_code)+'</td><td>'+featureEscape(b.current_district||'—')+'</td><td>'+featureEscape(b.verification_status)+'</td><td><button class="btn btn-small" onclick="setProfileVerification(\''+b.id+'\',\'verified\')">ভেরিফাই</button> <button class="btn btn-small btn-secondary" onclick="setProfileVerification(\''+b.id+'\',\'unverified\')">বাতিল</button></td></tr>').join('')+'</tbody></table></div>':'<div class="alert alert-info">কোনো বায়োডাটা নেই।</div>';
+}
+async function setProfileVerification(id,status){
+ const {error}=await sb.from('biodata_records').update({verification_status:status,verified_at:status==='verified'?new Date().toISOString():null,verified_by:status==='verified'?currentSession.user.id:null}).eq('id',id);
+ if(error)return RH.toast('ভেরিফিকেশন আপডেট হয়নি: '+error.message,false);RH.toast('ভেরিফিকেশন স্ট্যাটাস আপডেট হয়েছে।');loadVerificationQueue();
+}
+</script>
+
 </body>
 </html>
