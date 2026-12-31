@@ -907,6 +907,23 @@
         .icon-feature-arrow{position:absolute;top:11px;right:12px;color:#8aa99a;font-size:.78rem}
         @media(max-width:760px){.icon-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.icon-feature-card{min-height:158px;padding:18px 9px 14px}.icon-feature-card .feature-icon{width:60px;height:60px;min-height:60px;font-size:1.55rem}}
         @media(max-width:360px){.icon-feature-card{min-height:145px}.icon-feature-title{font-size:.94rem}.icon-feature-desc{font-size:.76rem}}
+
+        /* অন্যান্য তথ্য ও নীতিমালার আইকন টাইল */
+        .info-feature-hub{margin:1.8rem 0}
+        .info-icon-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+        .info-icon-card{padding:20px 18px;border:1px solid #dcebe3;border-radius:18px;background:linear-gradient(155deg,#fff,#f5faf7);box-shadow:0 6px 18px rgba(12,74,62,.06)}
+        .info-icon-card .info-icon{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;margin-bottom:10px;background:#e1f2e8;color:#116448;font-size:1.35rem}
+        .info-icon-card h3{margin:0 0 9px;color:#0c4a3e;font-size:1.08rem}
+        .info-icon-card .info-list{padding-left:1.15rem;margin:0;color:#526b64;font-size:.88rem;line-height:1.65}
+        .info-icon-card p{margin:0;color:#526b64;font-size:.9rem;line-height:1.7}
+        .biodata-cta-icon{display:flex;align-items:center;gap:15px;margin:18px 0;padding:18px 20px;border:1px solid #cde4d7;border-radius:18px;background:linear-gradient(110deg,#eff9f3,#fff);text-decoration:none;box-shadow:0 7px 20px rgba(12,74,62,.07);color:#0c4a3e}
+        .biodata-cta-iconmark{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:18px;background:#d8eee1;color:#116448;font-size:1.55rem}
+        .biodata-cta-icon strong,.biodata-cta-icon small{display:block}
+        .biodata-cta-icon strong{font-size:1.05rem}
+        .biodata-cta-icon small{margin-top:4px;color:#61766d;font-size:.85rem}
+        .biodata-cta-go{margin-left:auto;color:#146b53;font-size:1.1rem}
+        .biodata-cta-icon:hover{border-color:#8dbda7;transform:translateY(-2px)}
+        @media(max-width:760px){.info-icon-grid{grid-template-columns:1fr}.info-icon-card{padding:16px}.biodata-cta-icon{gap:11px;padding:14px}.biodata-cta-iconmark{width:50px;height:50px;flex-basis:50px}}
 </style>
 </head>
 <body>
@@ -982,10 +999,12 @@
         </aside></div>
         <section id="noticeArchive" class="card" style="display:none"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h3 style="margin:0;color:#146b53">নোটিশ আর্কাইভ</h3><button type="button" class="btn-submit" onclick="closeNoticeArchive()">বন্ধ করুন</button></div><div id="noticeArchiveList" style="margin-top:12px"></div></section>
 
-        <div class="card" style="background: linear-gradient(135deg, #f1faf7 0%, #f8fcfb 100%);">
-            <div style="display: flex; flex-wrap: wrap; gap: 1.8rem; align-items: flex-start;">
-                <div style="flex: 1; min-width: 240px;">
-                    <h3 style="color: #0e4d64; margin-bottom: 0.65rem; display: flex; align-items: center; gap: 8px;"><i class="fas fa-bullseye" style="color: #146b53;"></i> আমাদের লক্ষ্য</h3>
+        <section class="info-feature-hub" aria-label="আমাদের লক্ষ্য ও বৈশিষ্ট্য">
+            <h2 class="section-title"><i class="fas fa-compass"></i> আমাদের সম্পর্কে</h2>
+            <div class="info-icon-grid">
+                <article class="info-icon-card">
+                    <span class="info-icon"><i class="fas fa-bullseye"></i></span>
+                    <h3>আমাদের লক্ষ্য</h3>
                     <ul class="info-list">
                         <li>শরীয়তসম্মত পরিচয়ের নিরাপদ মাধ্যম</li>
                         <li>বিয়েকে সহজ করা ও দ্রুত বিবাহে উৎসাহিত করা</li>
@@ -993,9 +1012,10 @@
                         <li>বিধবা, তালাকপ্রাপ্তা ও অসহায় নারীদের বিবাহের সুযোগ বৃদ্ধি</li>
                         <li>দ্বীনদার পরিবার গঠনে সহযোগিতা</li>
                     </ul>
-                </div>
-                <div style="flex: 1; min-width: 240px;">
-                    <h3 style="color: #0e4d64; margin-bottom: 0.65rem; display: flex; align-items: center; gap: 8px;"><i class="fas fa-shield-alt" style="color: #146b53;"></i> আমাদের বৈশিষ্ট্য</h3>
+                </article>
+                <article class="info-icon-card">
+                    <span class="info-icon"><i class="fas fa-shield-halved"></i></span>
+                    <h3>আমাদের বৈশিষ্ট্য</h3>
                     <ul class="info-list">
                         <li>শুধুমাত্র দ্বীনদার ও আন্তরিক ব্যক্তিদের জন্য</li>
                         <li>ছবি জমা নেওয়া বা সংরক্ষণ করা হয় না</li>
@@ -1003,23 +1023,20 @@
                         <li>দেশ-বিদেশ থেকে বায়োডাটা জমা দেওয়া যায়</li>
                         <li>আমরা প্রচলিত ঘটক নই; শুধু যোগাযোগের মাধ্যম</li>
                     </ul>
-                </div>
+                </article>
+                <article class="info-icon-card privacy-icon-card">
+                    <span class="info-icon"><i class="fas fa-user-lock"></i></span>
+                    <h3>গোপনীয়তা নীতিমালা</h3>
+                    <p>পাত্র-পাত্রীর পূর্ণ নাম, পূর্ণ ঠিকানা, যোগাযোগ নম্বর ও অন্যান্য ব্যক্তিগত তথ্য প্রকাশ করা হয় না। এসব তথ্য শুধুমাত্র প্রস্তাবিত পাত্র/পাত্রীকে প্রয়োজন অনুযায়ী সরবরাহ করা হয়।</p>
+                </article>
             </div>
-        </div>
-
-        <div class="privacy-box">
-            <h3><i class="fas fa-lock"></i> গোপনীয়তা নীতিমালা</h3>
-            <ul style="font-size: 0.95rem;">
-                <li>আমরা পাত্র-পাত্রীর পূর্ণ নাম, পূর্ণ ঠিকানা, যোগাযোগ নম্বর ও অন্যান্য ব্যক্তিগত তথ্য প্রকাশ করি না।</li>
-                <li>এসব তথ্য শুধুমাত্র প্রস্তাবিত পাত্র/পাত্রীকে প্রয়োজন অনুযায়ী সরবরাহ করা হয়।</li>
-            </ul>
-        </div>
-
-        <section class="card" id="biodataSubmissionInfo" style="text-align:center;background:linear-gradient(135deg,#f1faf7 0%,#f8fcfb 100%);">
-            <h3 style="color:#0e4d64;margin:0 0 .5rem;"><i class="fas fa-file-alt" style="color:#146b53;"></i> রেজিস্ট্রেশন ও বায়োডাটা জমা</h3>
-            <p style="margin:0;color:#526b64;">সদস্য অ্যাকাউন্ট তৈরি ও সম্পূর্ণ বায়োডাটা জমা দিতে রেজিস্ট্রেশন ফরম ব্যবহার করুন।</p>
-            <a class="feature-link primary" href="register.html" style="display:inline-flex;margin-top:1rem;">রেজিস্ট্রেশন ফরম খুলুন</a>
         </section>
+
+        <a class="biodata-cta-icon" id="biodataSubmissionInfo" href="register.html">
+            <span class="biodata-cta-iconmark"><i class="fas fa-file-circle-plus"></i></span>
+            <span><strong>রেজিস্ট্রেশন ও বায়োডাটা জমা</strong><small>সদস্য অ্যাকাউন্ট তৈরি করে সম্পূর্ণ বায়োডাটা জমা দিন</small></span>
+            <span class="biodata-cta-go"><i class="fas fa-arrow-left"></i></span>
+        </a>
 
         <p style="text-align: center; margin-top: 2rem; font-size: 0.92rem; color: #556b67; border-top: 1px solid #d5e3df; padding-top: 1.1rem;">
             <i class="fas fa-info-circle" style="color: #146b53;"></i> আমাদের ওয়েবসাইট উদ্বোধন উপলক্ষে প্রথম ১০০ দিন কোনো ফি ছাড়াই বায়োডাটা গ্রহণ করা হবে ইন শা আল্লাহ।
