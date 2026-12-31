@@ -1988,6 +1988,40 @@ function printAdminBiodata(id) {
   #dashboardSidebar .tab-btn{min-height:92px;font-size:.76rem}
   #dashboardSidebar .tab-btn i{width:40px;height:40px;flex-basis:40px;font-size:1.12rem}
 }
+
+/* Unified visible grid for every information table, including biodata verification */
+.admin-table-wrap,.admin-biodata-table-wrap{
+  border:1.5px solid #9eafa4!important;
+  border-radius:10px;
+  overflow-x:auto;
+  background:#fff;
+  -webkit-overflow-scrolling:touch;
+}
+.admin-table,.admin-biodata-table,
+table.admin-table,table.admin-biodata-table{
+  border-collapse:collapse!important;
+  border-spacing:0;
+  width:100%;
+  border:1.5px solid #9eafa4!important;
+}
+.admin-table th,.admin-table td,
+.admin-biodata-table th,.admin-biodata-table td{
+  border:1px solid #bdc9c1!important;
+  padding:10px 12px;
+  vertical-align:middle;
+}
+.admin-table thead th,.admin-biodata-table thead th{
+  border:1.5px solid #9eafa4!important;
+  background:#edf4ee;
+  color:#205b46;
+  font-weight:800;
+}
+.admin-table tbody tr:nth-child(even),
+.admin-biodata-table tbody tr:nth-child(even){background:#f8faf8}
+.admin-table tbody tr:hover,
+.admin-biodata-table tbody tr:hover{background:#eef6f0}
+.admin-biodata-table tbody tr:last-child td{border-bottom:1px solid #bdc9c1!important}
+
 </style></head><body><div class="toolbar"><span>বায়োডাটা প্রিন্ট প্রিভিউ · A4 এক পৃষ্ঠা</span><button onclick="window.print()">▤ প্রিন্ট / PDF সংরক্ষণ</button></div>
   <main class="sheet"><div class="topline"></div><header class="brand"><div class="small">বিবাহের উদ্দেশ্যে পরিচিতি</div><h1>রফিকে হায়াত</h1><div class="slogan">“জান্নাতের পথে সাথীর সন্ধানে...”</div></header>
   <div class="identity"><div><div class="type">${esc(typeMap[record.applicant_type]||record.applicant_type||'বায়োডাটা')}</div><div class="name">${esc(record.full_name||d.fullName||'নাম উল্লেখ নেই')}</div></div><div class="code">বায়োডাটা আইডি<strong>${esc(record.biodata_code||'—')}</strong></div></div>
