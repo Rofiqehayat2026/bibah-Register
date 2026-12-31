@@ -333,6 +333,7 @@ body.admin-page #dashboardSidebar .tab-btn{display:flex;align-items:center;justi
 body.admin-page #dashboardSidebar .tab-btn i{width:auto;height:auto;flex:0 0 auto;margin:0;background:transparent;border-radius:0;font-size:1.2rem}
 body.admin-page #dashboardSidebar .tab-btn:not(#tabAdminHome){display:none!important}
 body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
+.admin-return-dashboard{display:inline-flex;align-items:center;gap:8px;margin:4px 0 14px;padding:10px 15px;border-radius:11px;font-weight:700;box-shadow:0 3px 10px rgba(24,65,47,.08)}
 .admin-feature-launcher{margin:0 0 22px}
 .admin-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,18px)}
 .admin-feature-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.5vw,13px);aspect-ratio:1/1;width:100%;min-width:0;max-width:170px;justify-self:center;padding:0;border:1px solid #e4e9e2;border-radius:24px;background:linear-gradient(145deg,#fff 0%,#f5f8f3 100%);color:#1c6048;font:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(24,65,47,.07),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease}
@@ -861,6 +862,16 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.classList.add('active');
     targetPanel.classList.add('active');
     closeDashboardSidebar();
+
+    // Add a persistent return path to the admin dashboard on feature panels.
+    if (document.body.classList.contains('admin-page') && btn.dataset.tab !== 'admin-home' && !targetPanel.querySelector('.admin-return-dashboard')) {
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'btn btn-secondary admin-return-dashboard';
+      back.innerHTML = '<i class="fas fa-arrow-left" aria-hidden="true"></i> ড্যাশবোর্ডে ফিরুন';
+      back.addEventListener('click', () => document.getElementById('tabAdminHome')?.click());
+      targetPanel.insertBefore(back, targetPanel.firstChild);
+    }
 
     if (btn.dataset.tab === 'admin-home') { await loadAdminSummary(); }
     if (btn.dataset.tab === 'browse') await loadBrowse();
