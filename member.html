@@ -420,10 +420,17 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
 <div id="requestModal" class="modal">
   <div class="modal-box" style="max-width:520px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
-      <h2 style="color:#0e4d64;font-size:1.2rem"><i class="fas fa-paper-plane"></i> বিস্তারিত দেখার অনুরোধ</h2>
+      <h2 style="color:#0e4d64;font-size:1.2rem"><i class="fas fa-paper-plane"></i> মোবাইল নম্বর ও বিস্তারিত তথ্যের অনুরোধ</h2>
       <button class="btn btn-secondary" onclick="closeRequest()" style="padding:.4rem .9rem">
         <i class="fas fa-times"></i>
       </button>
+    </div>
+    <div id="requestFeeSummary" class="alert alert-info" style="margin:0 0 .8rem">আপনার জন্য প্রযোজ্য ফি যাচাই হচ্ছে...</div>
+    <div id="requestFeePledgeWrap" class="alert alert-info hidden" style="margin:0 0 .8rem">
+      <label style="display:flex;align-items:flex-start;gap:9px;font-weight:500;color:#244b5d">
+        <input type="checkbox" id="requestFeePledge" style="margin-top:4px">
+        <span>আমি অঙ্গীকার করছি, এই আবেদনের মাধ্যমে পরিচয়/যোগাযোগের সূত্রে বিবাহ সম্পন্ন হলে নির্ধারিত ফি বিবাহের আগেই অথবা বিবাহের দিন পরিশোধ করব।</span>
+      </label>
     </div>
     <p style="color:#45748a;font-size:.9rem;margin-bottom:.7rem">
       ঐচ্ছিক: কেন আগ্রহী — সংক্ষেপে লিখুন (সর্বোচ্চ ২৫০ অক্ষর)।
@@ -740,20 +747,55 @@ document.getElementById('searchBtn').addEventListener('click', loadBrowse);
 
 // ============ অনুরোধ মোডাল ============
 let pendingBiodataId = null;
+let pendingRequestFee = null;
 
-function openRequest(biodataId) {
+async function openRequest(biodataId) {
   pendingBiodataId = biodataId;
+  pendingRequestFee = null;
   document.getElementById('requestMessage').value = '';
+  document.getElementById('requestFeePledge').checked = false;
+  const feeBox=document.getElementById('requestFeeSummary');
+  const pledgeWrap=document.getElementById('requestFeePledgeWrap');
+  const sendBtn=document.getElementById('sendRequestBtn');
+  feeBox.textContent='আপনার জন্য প্রযোজ্য ফি যাচাই হচ্ছে...';
+  pledgeWrap.classList.add('hidden');
+  sendBtn.disabled=true;
   document.getElementById('requestModal').classList.add('show');
+  const {data,error}=await sb.rpc('get_biodata_access_fee',{p_biodata_id:biodataId});
+  if(pendingBiodataId!==biodataId)return;
+  if(error){
+    feeBox.className='alert alert-error';
+    feeBox.textContent='ফি নির্ধারণ করা যায়নি: '+(error.message||'আপনার বায়োডাটার মাসিক আয়ের তথ্য যাচাই করুন।');
+    return;
+  }
+  const fee=Array.isArray(data)?data[0]:data;
+  if(!fee){
+    feeBox.className='alert alert-error';
+    feeBox.textContent='আপনার জন্য প্রযোজ্য ফি পাওয়া যায়নি। বায়োডাটার মাসিক আয় হালনাগাদ করুন।';
+    return;
+  }
+  pendingRequestFee=fee;
+  const amount=Number(fee.fee_amount||0);
+  feeBox.className='alert alert-info';
+  feeBox.innerHTML=amount>0
+    ? 'আপনার জন্য প্রযোজ্য ফি: <strong>৳'+amount.toLocaleString('en-US')+'</strong>'
+    : 'এই আবেদনের জন্য কোনো ফি প্রযোজ্য নয়।';
+  pledgeWrap.classList.toggle('hidden',!(amount>0));
+  sendBtn.disabled=false;
 }
 
 function closeRequest() {
   pendingBiodataId = null;
+  pendingRequestFee = null;
   document.getElementById('requestModal').classList.remove('show');
 }
 
 document.getElementById('sendRequestBtn').addEventListener('click', async () => {
   if (!pendingBiodataId) return;
+  if (!pendingRequestFee) return RH.toast('প্রযোজ্য ফি যাচাই না হওয়া পর্যন্ত আবেদন পাঠানো যাবে না।',false);
+  const feeAmount=Number(pendingRequestFee.fee_amount||0);
+  const pledgeAccepted=feeAmount===0 || document.getElementById('requestFeePledge').checked;
+  if(feeAmount>0&&!pledgeAccepted)return RH.toast('আবেদন পাঠাতে ফি পরিশোধের অঙ্গীকারে সম্মতি দিন।',false);
   const message = document.getElementById('requestMessage').value.trim() || null;
   const btn = document.getElementById('sendRequestBtn');
   btn.disabled = true;
@@ -764,7 +806,8 @@ document.getElementById('sendRequestBtn').addEventListener('click', async () => 
     // Security-definer RPC মালিক/স্ট্যাটাস সার্ভারে যাচাই করে অনুরোধ তৈরি করে।
     const { data: requestResult, error } = await sb.rpc('create_biodata_access_request', {
       p_biodata_id: pendingBiodataId,
-      p_message: message
+      p_message: message,
+      p_pledge_accepted: pledgeAccepted
     });
     if (error) {
       const msg=error.message||'অনুরোধ পাঠানো যায়নি';
@@ -787,11 +830,11 @@ document.getElementById('sendRequestBtn').addEventListener('click', async () => 
 // ============ আমার অনুরোধ ============
 async function loadMyRequests() {
   const el=document.getElementById('myRequestsList');el.innerHTML='লোড হচ্ছে...';
-  const {data,error}=await sb.from('access_requests').select('id,status,message,created_at,approved_at,expires_at,admin_note,biodata_id,biodata_records(biodata_code,applicant_type,current_district)').eq('requester_user_id',currentSession.user.id).order('created_at',{ascending:false});
+  const {data,error}=await sb.from('access_requests').select('id,status,message,created_at,approved_at,expires_at,admin_note,biodata_id,fee_amount,fee_payment_status,pledge_accepted,biodata_records(biodata_code,applicant_type,current_district)').eq('requester_user_id',currentSession.user.id).order('created_at',{ascending:false});
   if(error){el.innerHTML='<div class="alert alert-error">'+RH.esc(error.message)+'</div>';return;}
   if(!data?.length){el.innerHTML='<div class="alert alert-info">আপনি এখনো কোনো অনুরোধ পাঠাননি।</div>';return;}
   const labels={pending:'অ্যাডমিন যাচাই করছেন',approved:'অনুমোদিত',rejected:'বাতিল',expired:'মেয়াদ শেষ'};
-  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>বায়োডাটা আইডি</th><th>জেলা</th><th>অবস্থা</th><th>আপনার বার্তা</th><th>অ্যাডমিন নোট</th><th>আবেদনের সময়</th><th>অনুমোদনের সময়/মেয়াদ</th><th>কাজ</th></tr></thead><tbody>'+data.map(r=>'<tr><td>'+RH.esc(r.biodata_records?.biodata_code||'—')+'</td><td>'+RH.esc(r.biodata_records?.current_district||'—')+'</td><td>'+RH.esc(labels[r.status]||r.status)+'</td><td>'+RH.esc(r.message||'—')+'</td><td>'+RH.esc(r.admin_note||'—')+'</td><td>'+RH.fmtDate(r.created_at)+'</td><td>'+(r.approved_at?RH.fmtDate(r.approved_at):'—')+(r.expires_at?'<div class="countdown-wrap" data-expires="'+r.expires_at+'">'+renderCountdown(r.expires_at)+'</div>':'')+'</td><td>'+(r.status==='approved'?'<button class="btn btn-small" onclick="showDetail(\''+r.biodata_id+'\')">বিস্তারিত</button>':r.status==='expired'?'মেয়াদ শেষ':'—')+'</td></tr>').join('')+'</tbody></table></div>';
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>বায়োডাটা আইডি</th><th>জেলা</th><th>প্রযোজ্য ফি</th><th>ফি অবস্থা</th><th>অঙ্গীকার</th><th>অবস্থা</th><th>আপনার বার্তা</th><th>অ্যাডমিন নোট</th><th>আবেদনের সময়</th><th>অনুমোদনের সময়/মেয়াদ</th><th>কাজ</th></tr></thead><tbody>'+data.map(r=>'<tr><td>'+RH.esc(r.biodata_records?.biodata_code||'—')+'</td><td>'+RH.esc(r.biodata_records?.current_district||'—')+'</td><td>৳'+Number(r.fee_amount||0).toLocaleString('en-US')+'</td><td>'+({paid:'পরিশোধিত',waived:'প্রযোজ্য নয়',due:'বকেয়া'}[r.fee_payment_status]||'বকেয়া')+'</td><td>'+(r.pledge_accepted?'গৃহীত':'প্রযোজ্য নয়')+'</td><td>'+RH.esc(labels[r.status]||r.status)+'</td><td>'+RH.esc(r.message||'—')+'</td><td>'+RH.esc(r.admin_note||'—')+'</td><td>'+RH.fmtDate(r.created_at)+'</td><td>'+(r.approved_at?RH.fmtDate(r.approved_at):'—')+(r.expires_at?'<div class="countdown-wrap" data-expires="'+r.expires_at+'">'+renderCountdown(r.expires_at)+'</div>':'')+'</td><td>'+(r.status==='approved'?'<button class="btn btn-small" onclick="showDetail(\''+r.biodata_id+'\')">বিস্তারিত</button>':r.status==='expired'?'মেয়াদ শেষ':'—')+'</td></tr>').join('')+'</tbody></table></div>';
   startAllCountdowns();
 }
 
