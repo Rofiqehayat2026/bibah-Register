@@ -1482,21 +1482,21 @@ async function loadAdminBiodata(status = 'pending') {
     }).join('');
     const married=marriageMap.get(b.id)===true;
     const canReview=status==='pending'||status==='approved';
-    const pdf='<button class="admin-print-btn" onclick="printAdminBiodata(\\''+b.id+'\\')"><i class="fas fa-file-pdf"></i> PDF ভিউ / প্রিন্ট</button>';
+    const pdf='<button class="admin-print-btn" onclick="printAdminBiodata(\''+b.id+'\')"><i class="fas fa-file-pdf"></i> PDF ভিউ / প্রিন্ট</button>';
     const marriageDone=married
       ? '<span class="badge badge-verified"><i class="fas fa-heart"></i> সম্পন্ন</span>'
-      : '<button class="btn btn-small btn-success" onclick="setBiodataMarriageStatus(\\''+b.id+'\\',true)">বিবাহ সম্পন্ন</button>';
+      : '<button class="btn btn-small btn-success" onclick="setBiodataMarriageStatus(\''+b.id+'\',true)">বিবাহ সম্পন্ন</button>';
     const marriageCancel=married
-      ? '<button class="btn btn-small btn-warning" onclick="setBiodataMarriageStatus(\\''+b.id+'\\',false)">বিবাহ সম্পন্ন বাতিল</button>'
+      ? '<button class="btn btn-small btn-warning" onclick="setBiodataMarriageStatus(\''+b.id+'\',false)">বিবাহ সম্পন্ন বাতিল</button>'
       : '<span class="text-muted">—</span>';
     const approve=canReview
-      ? '<button class="btn btn-small" onclick="reviewBiodata(\\''+b.id+'\\',\\'approved\\')">অনুমোদন</button>'
+      ? '<button class="btn btn-small" onclick="reviewBiodata(\''+b.id+'\',\'approved\')">অনুমোদন</button>'
       : '<span class="text-muted">—</span>';
     const revision=canReview
-      ? '<button class="btn btn-small btn-warning" onclick="requestBiodataRevision(\\''+b.id+'\\')">সংশোধনে ফেরত</button>'
+      ? '<button class="btn btn-small btn-warning" onclick="requestBiodataRevision(\''+b.id+'\')">সংশোধনে ফেরত</button>'
       : '<span class="text-muted">—</span>';
     const cancel=canReview
-      ? '<button class="btn btn-small btn-danger" onclick="reviewBiodata(\\''+b.id+'\\',\\'rejected\\')">বাতিল</button>'
+      ? '<button class="btn btn-small btn-danger" onclick="reviewBiodata(\''+b.id+'\',\'rejected\')">বাতিল</button>'
       : '<span class="text-muted">—</span>';
     const detailButton=details
       ? '<details class="biodata-row-details"><summary class="biodata-detail-button">বিস্তারিত তথ্য দেখুন</summary>'+details+'</details>'
@@ -1686,7 +1686,7 @@ async function loadAdminMatrix() {
             <span class="permission-copy"><strong>${RH.esc(p.permission_name||p.permission_code)}</strong><small>${RH.esc(p.permission_code)}</small></span>
             <span class="permission-toggle"><input type="checkbox" ${p.is_granted?'checked':''}
               aria-label="${RH.esc(p.permission_name||p.permission_code)}"
-              onchange="changeAdminPermission('${a.user_id}','${String(p.permission_code).replace(/'/g,"\\'")}',this.checked,this)">
+              onchange="changeAdminPermission('${a.user_id}','${String(p.permission_code).replace(/'/g,"\'")}',this.checked,this)">
               <span>${p.is_granted?'চালু':'বন্ধ'}</span>
             </span>
           </label>`).join('')}
