@@ -1406,6 +1406,55 @@ table.admin-table,table.admin-biodata-table{
 .admin-biodata-table tbody tr:hover{background:#eef6f0}
 .admin-biodata-table tbody tr:last-child td{border-bottom:1px solid #bdc9c1!important}
 
+
+/* Spreadsheet-style worksheet grid: clear borders around every cell */
+.tab-panel .admin-table,
+.tab-panel table,
+.admin-table,
+.admin-biodata-table{
+  width:100%!important;
+  border-collapse:collapse!important;
+  border-spacing:0!important;
+  background:#fff;
+  border:1.5px solid #7f9186!important;
+  table-layout:auto;
+}
+.tab-panel .admin-table th,.tab-panel .admin-table td,
+.tab-panel table th,.tab-panel table td,
+.admin-table th,.admin-table td,
+.admin-biodata-table th,.admin-biodata-table td{
+  border:1px solid #aebbb2!important;
+  padding:9px 11px!important;
+  vertical-align:middle;
+  text-align:left;
+  line-height:1.4;
+}
+.tab-panel .admin-table thead th,
+.tab-panel table thead th,
+.admin-table thead th,
+.admin-biodata-table thead th{
+  background:#e6eee8!important;
+  color:#173f30!important;
+  border:1.5px solid #899b8f!important;
+  font-weight:750;
+  white-space:nowrap;
+}
+.tab-panel .admin-table tbody tr:nth-child(even),
+.tab-panel table tbody tr:nth-child(even),
+.admin-table tbody tr:nth-child(even),
+.admin-biodata-table tbody tr:nth-child(even){background:#f6f8f6}
+.tab-panel .admin-table tbody tr:hover,
+.tab-panel table tbody tr:hover,
+.admin-table tbody tr:hover,
+.admin-biodata-table tbody tr:hover{background:#edf4ee}
+.admin-table-wrap,.admin-biodata-table-wrap{
+  border:1.5px solid #7f9186!important;
+  border-radius:4px!important;
+  overflow-x:auto!important;
+  background:#fff;
+  -webkit-overflow-scrolling:touch;
+}
+
 </style></head><body><div class="toolbar"><span>বায়োডাটা প্রিন্ট প্রিভিউ · A4 এক পৃষ্ঠা</span><button onclick="window.print()">▤ প্রিন্ট / PDF সংরক্ষণ</button></div>
   <main class="sheet"><div class="topline"></div><header class="brand"><div class="small">বিবাহের উদ্দেশ্যে পরিচিতি</div><h1>রফিকে হায়াত</h1><div class="slogan">“জান্নাতের পথে সাথীর সন্ধানে...”</div></header>
   <div class="identity"><div><div class="type">${esc(typeMap[record.applicant_type]||record.applicant_type||'বায়োডাটা')}</div><div class="name">${esc(record.full_name||d.fullName||'নাম উল্লেখ নেই')}</div></div><div class="code">বায়োডাটা আইডি<strong>${esc(record.biodata_code||'—')}</strong></div></div>
