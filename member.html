@@ -1615,7 +1615,7 @@ async function loadAuditLogs() {
       if(btn.dataset.tab==='admin-support')loadAdminSupportTickets();
     });
   });
-  window.__compareBiodata=window.__compareBiodata||[];
+  window.__compareBiodata=window.__compareBiodata||[];window.__smartMatchCache=window.__smartMatchCache||{};
   window.addEventListener('load',()=>{
     if(document.body.classList.contains('member-page')){
       adminItems.forEach(([id])=>{const b=document.querySelector('[data-tab="'+id+'"]');if(b)b.classList.add('hidden');});
@@ -1625,6 +1625,7 @@ async function loadAuditLogs() {
   });
 })();
 function featureEscape(v){return (typeof RH!=='undefined'&&RH.esc)?RH.esc(v??'') : String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function addToCompareById(id){const b=window.__smartMatchCache?.[id];if(b)addToCompare(b);}
 function addToCompare(b){
  const arr=window.__compareBiodata||(window.__compareBiodata=[]);
  if(arr.some(x=>x.biodata_id===b.biodata_id))return;
@@ -1642,7 +1643,7 @@ async function loadSmartMatches(){
  const {data,error}=await sb.rpc('member_smart_matches',{p_limit:60});
  if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
  if(!data?.length){el.innerHTML='<div class="alert alert-info">এখনো উপযুক্ত প্রার্থী পাওয়া যায়নি। নিজের বায়োডাটার পছন্দের তথ্য সম্পূর্ণ করুন।</div>';return;}
- el.innerHTML=data.map(b=>'<article class="candidate-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong class="code-badge">'+featureEscape(b.biodata_code_masked)+'</strong><span class="badge badge-matched">মিল '+b.match_score+'%</span></div><div class="grid-2 mt-1"><div class="info-row">বয়স: '+(b.age||'—')+'</div><div class="info-row">বিভাগ: '+featureEscape(b.current_division||'গোপন')+'</div><div class="info-row">জেলা: '+featureEscape(b.current_district||'গোপন')+'</div><div class="info-row">শিক্ষা: '+featureEscape(b.education_type||'গোপন')+'</div><div class="info-row">বৈবাহিক অবস্থা: '+featureEscape(b.marital_status||'গোপন')+'</div><div class="info-row">ভেরিফিকেশন: '+(b.verification_status==='verified'?'যাচাইকৃত':'যাচাই হয়নি')+'</div></div><div class="admin-actions mt-1"><button class="btn btn-small" onclick="openRequest(\''+b.biodata_id+'\')">বিস্তারিত দেখার অনুরোধ</button><button class="btn btn-small btn-secondary" onclick="addToCompare('+JSON.stringify(b).replace(/</g,'\\u003c')+')">তুলনা করুন</button></div></article>').join('');
+ window.__smartMatchCache={};data.forEach(b=>window.__smartMatchCache[b.biodata_id]=b);el.innerHTML=data.map(b=>'<article class="candidate-card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong class="code-badge">'+featureEscape(b.biodata_code_masked)+'</strong><span class="badge badge-matched">মিল '+b.match_score+'%</span></div><div class="grid-2 mt-1"><div class="info-row">বয়স: '+(b.age||'—')+'</div><div class="info-row">বিভাগ: '+featureEscape(b.current_division||'গোপন')+'</div><div class="info-row">জেলা: '+featureEscape(b.current_district||'গোপন')+'</div><div class="info-row">শিক্ষা: '+featureEscape(b.education_type||'গোপন')+'</div><div class="info-row">বৈবাহিক অবস্থা: '+featureEscape(b.marital_status||'গোপন')+'</div><div class="info-row">ভেরিফিকেশন: '+(b.verification_status==='verified'?'যাচাইকৃত':'যাচাই হয়নি')+'</div></div><div class="admin-actions mt-1"><button class="btn btn-small" onclick="openRequest(\''+b.biodata_id+'\')">বিস্তারিত দেখার অনুরোধ</button><button class="btn btn-small btn-secondary" onclick="addToCompareById(\\''+b.biodata_id+'\\')">তুলনা করুন</button></div></article>').join('');
 }
 async function loadPrivacySettings(){
  const el=document.getElementById('privacySettingsBox');if(!el||!currentSession?.user)return;
@@ -1687,7 +1688,7 @@ async function loadVerificationQueue(){
  el.innerHTML=data?.length?'<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য</th><th>বায়োডাটা</th><th>যাচাই</th><th>কাজ</th></tr></thead><tbody>'+data.map(b=>'<tr><td>'+featureEscape(b.full_name)+'<br>'+featureEscape(b.biodata_code)+'</td><td>'+featureEscape(b.current_district||'—')+'</td><td>'+featureEscape(b.verification_status)+'</td><td><button class="btn btn-small" onclick="setProfileVerification(\''+b.id+'\',\'verified\')">ভেরিফাই</button> <button class="btn btn-small btn-secondary" onclick="setProfileVerification(\''+b.id+'\',\'unverified\')">বাতিল</button></td></tr>').join('')+'</tbody></table></div>':'<div class="alert alert-info">কোনো বায়োডাটা নেই।</div>';
 }
 async function setProfileVerification(id,status){
- const {error}=await sb.from('biodata_records').update({verification_status:status,verified_at:status==='verified'?new Date().toISOString():null,verified_by:status==='verified'?currentSession.user.id:null}).eq('id',id);
+ const {error}=await sb.rpc('admin_set_biodata_verification',{p_biodata_id:id,p_status:status});
  if(error)return RH.toast('ভেরিফিকেশন আপডেট হয়নি: '+error.message,false);RH.toast('ভেরিফিকেশন স্ট্যাটাস আপডেট হয়েছে।');loadVerificationQueue();
 }
 </script>
