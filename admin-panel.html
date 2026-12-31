@@ -1783,135 +1783,27 @@ function printAdminBiodata(id) {
   .sections{display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm;align-items:start}.section{border:1px solid var(--line);border-radius:6px;overflow:hidden;break-inside:avoid}.section h2{font-size:8pt;margin:0;padding:1.2mm 2mm;background:#edf5f1;color:var(--green);font-weight:800;border-bottom:1px solid var(--line)}.items{padding:1.2mm 2mm;display:grid;grid-template-columns:1fr 1fr;gap:1mm 2mm}.item{min-width:0;font-size:6.6pt;display:flex;gap:1mm;align-items:flex-start;border-bottom:1px dotted #e8eeee;padding-bottom:.4mm}.item.wide{grid-column:1/-1}.label{color:var(--muted);white-space:nowrap;font-weight:500}.value{color:#203d4a;font-weight:600;overflow-wrap:anywhere}
   .footer{margin-top:2.5mm;border-top:1px solid var(--line);padding-top:1.5mm;display:flex;justify-content:space-between;gap:4mm;font-size:6.3pt;color:var(--muted)}.footer strong{color:var(--green)}
   @page{size:A4 portrait;margin:0}@media print{body{background:#fff}.toolbar{display:none!important}.sheet{margin:0;width:210mm;height:297mm;box-shadow:none;overflow:hidden}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-  
-/* Admin sidebar icon tiles */
-#dashboardSidebar{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  align-content:start;
-  gap:10px;
-  padding:20px 14px 26px;
-}
-#dashboardSidebar .sidebar-brand{grid-column:1/-1;margin:0 0 7px;padding:7px 8px 17px}
-#dashboardSidebar .tab-btn{
-  width:100%;min-width:0;min-height:104px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:9px;padding:12px 7px;text-align:center;
-  border:1px solid rgba(220,242,231,.13);border-radius:15px;
-  background:rgba(255,255,255,.055);color:#e2f1e9;
-  font-size:.83rem;font-weight:700;line-height:1.4;
-  white-space:normal;transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
-}
-#dashboardSidebar .tab-btn i{
-  width:48px;height:48px;flex:0 0 48px;
-  display:grid;place-items:center;margin:0;
-  border-radius:15px;background:rgba(255,255,255,.12);
-  color:#f0d99e;font-size:1.35rem;
-  transition:background .18s ease,color .18s ease,transform .18s ease;
-}
-#dashboardSidebar .tab-btn:hover{
-  transform:translateY(-2px);background:rgba(255,255,255,.13);
-  border-color:rgba(232,246,237,.32);color:#fff;
-}
-#dashboardSidebar .tab-btn:hover i{background:#e5f3e9;color:#125a43;transform:scale(1.04)}
-#dashboardSidebar .tab-btn.active{
-  background:#f6fbf7;color:#105640;border-color:#d6eadc;
-  box-shadow:0 7px 18px rgba(0,0,0,.14);
-}
-#dashboardSidebar .tab-btn.active i{background:linear-gradient(145deg,#d9eee0,#b9dfc8);color:#116448}
-#dashboardSidebar .tab-btn.hidden{display:none!important}
-@media(max-width:850px){
-  #dashboardSidebar{width:min(86vw,320px);grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:18px 13px 24px}
-  #dashboardSidebar .tab-btn{min-height:98px;font-size:.81rem;padding:10px 6px}
-  #dashboardSidebar .tab-btn i{width:44px;height:44px;flex-basis:44px;font-size:1.22rem}
-}
-@media(max-width:360px){
-  #dashboardSidebar{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding-left:10px;padding-right:10px}
-  #dashboardSidebar .tab-btn{min-height:92px;font-size:.76rem}
-  #dashboardSidebar .tab-btn i{width:40px;height:40px;flex-basis:40px;font-size:1.12rem}
-}
 
-/* Unified visible grid for every information table, including biodata verification */
-.admin-table-wrap,.admin-biodata-table-wrap{
-  border:1.5px solid #9eafa4!important;
-  border-radius:10px;
-  overflow-x:auto;
-  background:#fff;
-  -webkit-overflow-scrolling:touch;
-}
-.admin-table,.admin-biodata-table,
-table.admin-table,table.admin-biodata-table{
-  border-collapse:collapse!important;
-  border-spacing:0;
-  width:100%;
-  border:1.5px solid #9eafa4!important;
-}
-.admin-table th,.admin-table td,
-.admin-biodata-table th,.admin-biodata-table td{
-  border:1px solid #bdc9c1!important;
-  padding:10px 12px;
-  vertical-align:middle;
-}
-.admin-table thead th,.admin-biodata-table thead th{
-  border:1.5px solid #9eafa4!important;
-  background:#edf4ee;
-  color:#205b46;
-  font-weight:800;
-}
-.admin-table tbody tr:nth-child(even),
-.admin-biodata-table tbody tr:nth-child(even){background:#f8faf8}
-.admin-table tbody tr:hover,
-.admin-biodata-table tbody tr:hover{background:#eef6f0}
-.admin-biodata-table tbody tr:last-child td{border-bottom:1px solid #bdc9c1!important}
-
-
-/* Spreadsheet-style worksheet grid: clear borders around every cell */
-.tab-panel .admin-table,
-.tab-panel table,
-.admin-table,
-.admin-biodata-table{
-  width:100%!important;
-  border-collapse:collapse!important;
-  border-spacing:0!important;
-  background:#fff;
-  border:1.5px solid #7f9186!important;
-  table-layout:auto;
-}
-.tab-panel .admin-table th,.tab-panel .admin-table td,
-.tab-panel table th,.tab-panel table td,
-.admin-table th,.admin-table td,
-.admin-biodata-table th,.admin-biodata-table td{
-  border:1px solid #aebbb2!important;
-  padding:9px 11px!important;
-  vertical-align:middle;
-  text-align:left;
-  line-height:1.4;
-}
-.tab-panel .admin-table thead th,
-.tab-panel table thead th,
-.admin-table thead th,
-.admin-biodata-table thead th{
-  background:#e6eee8!important;
-  color:#173f30!important;
-  border:1.5px solid #899b8f!important;
-  font-weight:750;
-  white-space:nowrap;
-}
-.tab-panel .admin-table tbody tr:nth-child(even),
-.tab-panel table tbody tr:nth-child(even),
-.admin-table tbody tr:nth-child(even),
-.admin-biodata-table tbody tr:nth-child(even){background:#f6f8f6}
-.tab-panel .admin-table tbody tr:hover,
-.tab-panel table tbody tr:hover,
-.admin-table tbody tr:hover,
-.admin-biodata-table tbody tr:hover{background:#edf4ee}
-.admin-table-wrap,.admin-biodata-table-wrap{
-  border:1.5px solid #7f9186!important;
-  border-radius:4px!important;
-  overflow-x:auto!important;
-  background:#fff;
-  -webkit-overflow-scrolling:touch;
-}
+  /* Mobile screen preview: fit the phone width without shrinking the whole A4 page. */
+  @media screen and (max-width:700px){
+    html,body{width:100%;min-width:0;overflow-x:hidden}
+    .toolbar{width:100%;max-width:none;margin:10px auto;gap:10px;align-items:center;flex-wrap:wrap;padding:0 12px}
+    .toolbar span{font-size:13px}
+    .toolbar button{min-height:42px;padding:10px 14px;font-size:14px}
+    .sheet{width:100%;height:auto;min-height:297mm;margin:0 auto 14px;padding:7mm 5mm;overflow:visible;box-shadow:0 3px 16px #18354418}
+    .sections{grid-template-columns:1fr;gap:3mm}
+    .items{grid-template-columns:1fr 1fr;gap:1.5mm 2mm}
+    .item{font-size:9pt;line-height:1.45;overflow-wrap:anywhere}
+    .label{white-space:normal}
+    .brand h1{font-size:17pt}
+    .identity{gap:3mm;flex-wrap:wrap}
+  }
+  @media print{
+    html,body{width:210mm!important;min-width:210mm!important;overflow:visible!important}
+    .sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:8mm 9mm 7mm!important;overflow:hidden!important;box-shadow:none!important}
+    .sections{grid-template-columns:1fr 1fr!important;gap:2mm 3mm!important}
+    .items{grid-template-columns:1fr 1fr!important}
+  }
 
 </style></head><body><div class="toolbar"><span>বায়োডাটা প্রিন্ট প্রিভিউ · A4 এক পৃষ্ঠা</span><button onclick="window.print()">▤ প্রিন্ট / PDF সংরক্ষণ</button></div>
   <main class="sheet"><div class="topline"></div><header class="brand"><div class="small">বিবাহের উদ্দেশ্যে পরিচিতি</div><h1>রফিকে হায়াত</h1><div class="slogan">“জান্নাতের পথে সাথীর সন্ধানে...”</div></header>
