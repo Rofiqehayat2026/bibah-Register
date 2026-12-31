@@ -327,6 +327,24 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
   #dashboardSidebar>.tab-btn{min-height:88px;font-size:.74rem}
   #dashboardSidebar>.tab-btn i{width:37px;height:37px;flex-basis:37px;font-size:1.05rem}
 }
+/* Admin features are presented in the dashboard, not as a tile menu in the sidebar */
+body.admin-page #dashboardSidebar{display:flex;flex-direction:column;align-items:stretch;gap:7px;grid-template-columns:none}
+body.admin-page #dashboardSidebar .tab-btn{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;min-height:0;text-align:left;white-space:normal;padding:11px 13px;font-size:.9rem}
+body.admin-page #dashboardSidebar .tab-btn i{width:22px;height:auto;flex:0 0 22px;margin:0;background:transparent;border-radius:0;font-size:1rem}
+body.admin-page #dashboardSidebar .tab-btn:not(#tabAdminHome){display:none!important}
+.admin-feature-launcher{margin:0 0 22px}
+.admin-launcher-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 13px}
+.admin-launcher-heading h2{margin:0;color:#174d39;font-size:1.22rem}
+.admin-launcher-heading h2 i{color:#bd9342;margin-right:7px}
+.admin-launcher-heading p{margin:4px 0 0;color:#718477;font-size:.88rem}
+.admin-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.admin-feature-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:145px;padding:17px;border:1px solid #e1e9df;border-radius:16px;background:rgba(255,255,255,.96);color:#203b2d;text-align:left;font:inherit;cursor:pointer;box-shadow:0 5px 18px rgba(22,66,46,.045);transition:transform .18s,border-color .18s,box-shadow .18s}
+.admin-feature-card:hover{transform:translateY(-3px);border-color:#c5a45e;box-shadow:0 10px 24px rgba(22,66,46,.1)}
+.admin-feature-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#edf5ee;color:#a47b2d;font-size:1.2rem}
+.admin-feature-card strong{font-size:.98rem;color:#174d39}
+.admin-feature-card small{font-size:.8rem;line-height:1.45;color:#708276}
+@media(max-width:900px){.admin-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.admin-feature-grid{gap:9px}.admin-feature-card{min-height:130px;padding:12px}.admin-feature-card strong{font-size:.9rem}.admin-feature-card small{font-size:.75rem}.admin-launcher-heading p{font-size:.8rem}}
 </style>
 </head>
 <body class="admin-page">
@@ -371,6 +389,18 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
   </div>
 
   <div class="tab-panel" id="panel-admin-home">
+  <section id="adminFeatureLauncher" class="admin-feature-launcher role-admin">
+    <div class="admin-launcher-heading"><div><h2><i class="fas fa-th-large"></i> প্রশাসনিক ফিচারসমূহ</h2><p>যে ফিচারটি ব্যবহার করতে চান, সেটিতে ক্লিক করুন। সংশ্লিষ্ট তথ্য এই ড্যাশবোর্ডেই খুলবে।</p></div></div>
+    <div class="admin-feature-grid">
+      <button type="button" class="admin-feature-card role-admin" onclick="document.getElementById('tabAdminRequests')?.click()"><span class="admin-feature-icon"><i class="fas fa-clipboard-check"></i></span><strong>আবেদন ব্যবস্থাপনা</strong><small>বায়োডাটা দেখার আবেদন ও অনুমতি</small></button>
+      <button type="button" class="admin-feature-card role-admin" onclick="document.getElementById('tabAdminBiodata')?.click()"><span class="admin-feature-icon"><i class="fas fa-file-circle-check"></i></span><strong>বায়োডাটা যাচাই</strong><small>নতুন, সংশোধিত ও অপেক্ষমাণ বায়োডাটা</small></button>
+      <button type="button" class="admin-feature-card role-super" onclick="document.getElementById('tabSuperAdmin')?.click()"><span class="admin-feature-icon"><i class="fas fa-user-shield"></i></span><strong>অ্যাডমিন পরিচালনা</strong><small>অ্যাডমিন অ্যাকাউন্ট ও অনুমতি</small></button>
+      <button type="button" class="admin-feature-card role-super" onclick="document.getElementById('tabSiteContent')?.click()"><span class="admin-feature-icon"><i class="fas fa-bullhorn"></i></span><strong>নোটিশ ও লিংক</strong><small>হোমপেজের নোটিশ ও গুরুত্বপূর্ণ লিংক</small></button>
+      <button type="button" class="admin-feature-card role-audit" onclick="document.getElementById('tabAudit')?.click()"><span class="admin-feature-icon"><i class="fas fa-clipboard-list"></i></span><strong>অডিট লগ</strong><small>প্রশাসনিক কার্যক্রমের রেকর্ড</small></button>
+      <button type="button" class="admin-feature-card role-admin" onclick="document.getElementById('tabSecurityHistory')?.click()"><span class="admin-feature-icon"><i class="fas fa-shield-alt"></i></span><strong>নিরাপত্তা ও লগইন ইতিহাস</strong><small>সাম্প্রতিক লগইন ও নিরাপত্তা তথ্য</small></button>
+    </div>
+  </section>
+
   <section id="adminSummary" class="admin-summary" aria-label="ড্যাশবোর্ড সারাংশ">
     <div class="summary-card"><span class="summary-icon"><i class="fas fa-users"></i></span><div><small>মোট সদস্য</small><strong id="sumMembers">—</strong></div></div>
     <div class="summary-card"><span class="summary-icon"><i class="fas fa-heart"></i></span><div><small>বিবাহ সম্পন্ন</small><strong id="sumMarried">—</strong></div></div>
