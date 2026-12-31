@@ -361,6 +361,38 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
 @media(max-width:560px){.smart-dashboard-head{align-items:stretch}.smart-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.smart-feature-icon{min-height:62px;border-radius:13px}.smart-feature-icon i{font-size:1.25rem}.smart-actions{justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){.smart-feature-icon{transition:none}}
 
+
+/* Strong visible spreadsheet grid for admin biodata review table */
+#panel-admin-biodata #adminBiodataList .admin-biodata-table-wrap{
+  display:block!important;width:100%!important;max-width:100%!important;
+  overflow-x:auto!important;overflow-y:visible!important;
+  border:2px solid #64786b!important;border-radius:6px!important;
+  background:#fff!important;box-sizing:border-box!important;
+}
+#panel-admin-biodata #adminBiodataList table.admin-biodata-table{
+  display:table!important;width:100%!important;min-width:760px!important;
+  border-collapse:collapse!important;border-spacing:0!important;
+  table-layout:auto!important;border:2px solid #64786b!important;
+  background:#fff!important;
+}
+#panel-admin-biodata #adminBiodataList .admin-biodata-table thead{display:table-header-group!important}
+#panel-admin-biodata #adminBiodataList .admin-biodata-table tbody{display:table-row-group!important}
+#panel-admin-biodata #adminBiodataList .admin-biodata-table tr{display:table-row!important}
+#panel-admin-biodata #adminBiodataList .admin-biodata-table th,
+#panel-admin-biodata #adminBiodataList .admin-biodata-table td{
+  display:table-cell!important;border:1.5px solid #829287!important;
+  padding:10px 12px!important;vertical-align:top!important;
+  text-align:left!important;line-height:1.45!important;
+  background-clip:padding-box!important;
+}
+#panel-admin-biodata #adminBiodataList .admin-biodata-table thead th{
+  background:#e5eee7!important;color:#173f30!important;
+  border:1.5px solid #64786b!important;font-weight:800!important;
+  white-space:nowrap!important;
+}
+#panel-admin-biodata #adminBiodataList .admin-biodata-table tbody tr:nth-child(even) td{background:#f5f8f5!important}
+#panel-admin-biodata #adminBiodataList .admin-biodata-table tbody tr:hover td{background:#eaf2ec!important}
+#panel-admin-biodata #adminBiodataList .admin-biodata-table tbody td{border-bottom:1.5px solid #829287!important}
 </style>
 </head>
 <body class="admin-page">
