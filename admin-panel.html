@@ -1760,10 +1760,10 @@ function printAdminBiodata(id) {
   if (!record) return RH.toast('বায়োডাটার তথ্য তালিকায় পাওয়া যায়নি। সংশ্লিষ্ট তালিকা আবার খুলে প্রিন্ট করুন।', false);
   const d = record.form_data && typeof record.form_data === 'object' ? record.form_data : {};
   const labels = {
-    fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',nid:'জাতীয় পরিচয়পত্র নম্বর',mobile:'মোবাইল নম্বর',
+    applicantType:'সদস্যের ধরন',fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',ageField:'বয়স',nid:'জাতীয় পরিচয়পত্র নম্বর',mobile:'মোবাইল নম্বর',whatsapp:'হোয়াটসঅ্যাপ নম্বর',
     'মোবাইল (হোয়াটসএপ) নম্বর':'হোয়াটসঅ্যাপ নম্বর',alternatePhone:'বিকল্প মোবাইল নম্বর',email:'ইমেইল',
-    currentVillage:'গ্রাম / মহল্লা',currentPostOffice:'ডাকঘর',currentThana:'থানা / উপজেলা',currentDistrict:'জেলা',currentDivision:'বিভাগ',currentUnion:'ইউনিয়ন / পৌরসভা',currentWard:'ওয়ার্ড নম্বর',
-    permanentVillage:'গ্রাম / মহল্লা',permanentPostOffice:'ডাকঘর',permanentThana:'থানা / উপজেলা',permanentDistrict:'জেলা',permanentDivision:'বিভাগ',permanentUnion:'ইউনিয়ন / পৌরসভা',permanentWard:'ওয়ার্ড নম্বর',
+    currentVillage:'বর্তমান গ্রাম / বাড়ি / রোড',currentPostOffice:'বর্তমান ডাকঘর',currentThana:'বর্তমান থানা / উপজেলা',currentDistrict:'বর্তমান জেলা',currentDivision:'বর্তমান বিভাগ',currentUnion:'বর্তমান ইউনিয়ন / পৌরসভা',currentWard:'বর্তমান ওয়ার্ড নম্বর',
+    permanentVillage:'স্থায়ী গ্রাম / বাড়ি / রোড',permanentPostOffice:'স্থায়ী ডাকঘর',permanentThana:'স্থায়ী থানা / উপজেলা',permanentDistrict:'স্থায়ী জেলা',permanentDivision:'স্থায়ী বিভাগ',permanentUnion:'স্থায়ী ইউনিয়ন / পৌরসভা',permanentWard:'স্থায়ী ওয়ার্ড নম্বর',
     guardianName:'অভিভাবকের নাম',guardianRelation:'সম্পর্ক',guardianPhone:'অভিভাবকের মোবাইল',
     height:'উচ্চতা',weight:'ওজন',complexion:'গায়ের রং',physicalProblem:'শারীরিক সমস্যা',physicalProblemDetail:'সমস্যার বিবরণ',
     fatherName:'পিতার নাম',fatherJob:'পিতার পেশা',motherName:'মাতার নাম',motherJob:'মাতার পেশা',brothers:'ভাইয়ের সংখ্যা',sisters:'বোনের সংখ্যা',
@@ -1774,7 +1774,7 @@ function printAdminBiodata(id) {
     prefAge:'প্রত্যাশিত বয়স',prefAgeFrom:'প্রত্যাশিত বয়স (সর্বনিম্ন)',prefAgeTo:'প্রত্যাশিত বয়স (সর্বোচ্চ)',prefHeight:'প্রত্যাশিত উচ্চতা',prefHeightFrom:'প্রত্যাশিত উচ্চতা (সর্বনিম্ন)',prefHeightTo:'প্রত্যাশিত উচ্চতা (সর্বোচ্চ)',prefArea:'পছন্দের এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদা'
   };
   const groups = [
-    {title:'ব্যক্তিগত পরিচিতি ও যোগাযোগ',keys:['dob','nid','mobile','মোবাইল (হোয়াটসএপ) নম্বর','alternatePhone','email']},
+    {title:'ব্যক্তিগত পরিচিতি ও যোগাযোগ',keys:['applicantType','fullName','dob','ageField','nid','mobile','whatsapp','alternatePhone','email']},
     {title:'বর্তমান ঠিকানা',keys:['currentVillage','currentPostOffice','currentUnion','currentWard','currentThana','currentDistrict','currentDivision']},
     {title:'স্থায়ী ঠিকানা',keys:['permanentVillage','permanentPostOffice','permanentUnion','permanentWard','permanentThana','permanentDistrict','permanentDivision']},
     {title:'অভিভাবকের তথ্য',keys:['guardianName','guardianRelation','guardianPhone']},
@@ -1827,8 +1827,8 @@ function printAdminBiodata(id) {
   .doc-title{text-align:center;background:#e9f8f1;border:1px solid #8ac8ad;border-radius:4px;padding:1.7mm;margin-bottom:2.5mm;color:#086b4e;font-size:11pt;font-weight:800}
   .meta{display:grid;grid-template-columns:1fr 1fr;gap:1mm 4mm;margin:0 1.5mm 2.5mm;font-size:8pt}
   .meta div{padding:1mm 0;border-bottom:1px solid #edf0ee}.meta b{color:#087452}
-  .identity{display:grid;grid-template-columns:28mm 1fr;gap:3mm;align-items:start;margin-bottom:3mm}
-  .photo{height:36mm;border:1.5px solid #15946c;border-radius:3px;display:grid;place-items:center;color:#a2aaa5;font-size:24pt}
+  .identity{display:grid;grid-template-columns:24mm 1fr 22mm;gap:3mm;align-items:start;margin-bottom:3mm}
+  .photo{height:32mm;border:1.5px solid #15946c;border-radius:3px;display:grid;place-items:center;text-align:center;color:#718078;font-size:7pt;padding:2mm;background:#f8fbf9}.qrbox{height:25mm;width:25mm;border:1px solid #d6e5dd;padding:1mm;display:grid;place-items:center}.qrbox img,.qrbox canvas{max-width:100%;max-height:100%}.qrlabel{text-align:center;font-size:6pt;color:#60746a}
   .person{display:grid;grid-template-columns:1fr 1fr;gap:0 4mm}
   .person .field{font-size:8.2pt;padding:1.1mm 0}
   .section{margin:0 0 2.3mm;break-inside:avoid}
@@ -1844,7 +1844,7 @@ function printAdminBiodata(id) {
   .empty{color:#88938d}
   @page{size:A4 portrait;margin:0}
   @media print{html,body{width:210mm;height:297mm;background:white}.toolbar{display:none!important}.sheet{margin:0;width:210mm;height:297mm;box-shadow:none;padding:10mm 11mm 8mm;overflow:hidden}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-  @media screen and (max-width:700px){html,body{width:100%;overflow-x:hidden}.toolbar{padding:0 10px;gap:8px;flex-wrap:wrap}.sheet{width:100%;height:auto;min-height:297mm;padding:6mm 5mm;overflow:visible}.head{gap:2mm}.brand h1{font-size:13pt}.page-meta{font-size:7pt}.identity{grid-template-columns:23mm 1fr}.photo{height:30mm}.meta{font-size:7pt}.field{font-size:8pt}.signatures{margin-top:8mm}}
+  @media screen and (max-width:700px){html,body{width:100%;overflow-x:hidden}.toolbar{padding:0 10px;gap:8px;flex-wrap:wrap}.sheet{width:100%;height:auto;min-height:297mm;padding:6mm 5mm;overflow:visible}.head{gap:2mm}.brand h1{font-size:13pt}.page-meta{font-size:7pt}.identity{grid-template-columns:20mm 1fr 19mm}.photo{height:28mm}.qrbox{width:20mm;height:20mm}.meta{font-size:7pt}.field{font-size:8pt}.signatures{margin-top:8mm}}
   </style></head><body>
   <div class="toolbar"><span>সদস্য তথ্য বিবরণী · A4 এক পৃষ্ঠা</span><button onclick="fitAndPrint()">প্রিন্ট / PDF সংরক্ষণ</button></div>
   <main class="sheet" id="sheet"><div class="sheet-content" id="sheetContent">
@@ -1855,7 +1855,7 @@ function printAdminBiodata(id) {
       <div><b>স্ট্যাটাস:</b> \${esc(statusMap[record.status]||record.status||'—')}</div><div><b>যোগদান:</b> \${dateFmt(record.created_at)}</div>
       <div><b>রেকর্ড হালনাগাদ:</b> \${dateFmt(record.updated_at)}</div><div><b>জন্ম তারিখ:</b> \${esc(show(d.dob||record.date_of_birth||record.dob)||'—')}</div>
     </div>
-    <div class="identity"><div class="photo">●</div><div class="person">
+    <div class="identity"><div class="photo">ছবি<br>সংযুক্ত নেই</div><div class="person">
       <div class="field wide"><b>নাম:</b><span>\${esc(record.full_name||d.fullName||'—')}</span></div>
       <div class="field"><b>মোবাইল:</b><span>\${esc(show(d.mobile||record.phone)||'—')}</span></div>
       <div class="field"><b>NID:</b><span>\${esc(show(d.nid)||'—')}</span></div>
@@ -1863,13 +1863,14 @@ function printAdminBiodata(id) {
       <div class="field"><b>মাতার নাম:</b><span>\${esc(show(d.motherName)||'—')}</span></div>
       <div class="field"><b>ইমেইল:</b><span>\${esc(show(d.email)||'—')}</span></div>
       <div class="field"><b>বৈবাহিক অবস্থা:</b><span>\${esc(show(d.groomMaritalStatus||d.brideMaritalStatus||record.marital_status)||'—')}</span></div>
-    </div></div>
+    </div><div><div class="qrbox" id="memberQr"></div><div class="qrlabel">বায়োডাটা কোড</div></div></div>
     <div class="sections">\${sections}</div>
     <div class="terms"><h3>সদস্যপদের শর্তাবলি</h3><p>প্রদত্ত তথ্যের সত্যতা ও গোপনীয়তা রক্ষা করা সদস্যের দায়িত্ব। অনুমতি ছাড়া ব্যক্তিগত তথ্য প্রচার বা ব্যবহার করা যাবে না।</p></div>
     <div class="declaration"><b>অঙ্গীকার:</b> সদস্য নিবন্ধনের সময় প্রদত্ত তথ্য সত্য ও সঠিক বলে সদস্য ঘোষণা করেছেন। তথ্যের কোনো পরিবর্তন হলে যথাসময়ে কর্তৃপক্ষকে অবহিত করবেন।<br><b>সম্মতি:</b> \${record.consent_truth===true||record.consent===true?'প্রদত্ত':'রেকর্ডে সংরক্ষিত নেই'}</div>
     <div class="signatures"><div>সদস্যের স্বাক্ষর</div><div>অভিভাবকের স্বাক্ষর</div><div>কর্তৃপক্ষের স্বাক্ষর ও সিল</div></div>
   </div></main>
-  <script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
+  const qrTarget=document.getElementById("memberQr");if(qrTarget&&window.QRCode)new QRCode(qrTarget,{text:"Biodata Code: "+\${JSON.stringify(record.biodata_code||"")}+" | Member: "+\${JSON.stringify(record.full_name||"")},width:96,height:96,colorDark:"#123d2c",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
   function fitAndPrint(){const sheet=document.getElementById('sheet'),content=document.getElementById('sheetContent');content.style.transform='none';content.style.width='100%';const available=sheet.clientHeight;const needed=content.scrollHeight;const scale=Math.min(1,(available-2)/needed);content.style.transform='scale('+scale+')';content.style.width=(100/scale)+'%';setTimeout(()=>window.print(),120)}
   window.addEventListener('beforeprint',()=>{const s=document.getElementById('sheet'),c=document.getElementById('sheetContent');c.style.transform='none';c.style.width='100%';const scale=Math.min(1,(s.clientHeight-2)/c.scrollHeight);c.style.transform='scale('+scale+')';c.style.width=(100/scale)+'%'});
   </script></body></html>\`);
