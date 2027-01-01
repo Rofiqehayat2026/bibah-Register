@@ -789,7 +789,7 @@ async function printMemberOwnBiodata(){
 async function loadHome() {
   const el = document.getElementById('biodataStatusCard');
   const { data, error } = await sb.from('biodata_records')
-    .select('id, biodata_code, applicant_type, status, created_at, verification_status, reviewed_at, marriage_completed, marriage_completed_at')
+    .select('id, biodata_code, applicant_type, status, created_at, verification_status, verified_at, reviewed_at, marriage_completed, marriage_completed_at')
     .eq('user_id', currentSession.user.id)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -873,6 +873,29 @@ async function loadNotifications(targetId='notificationsList') {
   el.innerHTML='<div class="member-notification-toolbar"><strong>মোট '+data.length+'টি · অপঠিত '+unread+'টি</strong>'+(unread?'<button class="btn btn-small" type="button" onclick="markAllMemberNotificationsRead(\''+targetId+'\')">সব পড়া হয়েছে চিহ্নিত করুন</button>':'')+'</div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>তারিখ ও সময়</th><th>বিষয়</th><th>বিস্তারিত</th><th>অবস্থা / কাজ</th></tr></thead><tbody>'+data.map(n=>'<tr><td>'+RH.fmtDate(n.created_at)+'</td><td>'+RH.esc(n.title)+'</td><td>'+RH.esc(n.message)+'</td><td>'+(n.is_read?'<span class="badge">পড়া হয়েছে</span>':'<span class="badge badge-pending">নতুন</span> <button class="btn btn-small" type="button" onclick="markMemberNotificationRead(\''+n.id+'\',\''+targetId+'\')">পড়েছি</button>')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 
+async function saveBiodataForLater(biodataId){
+ if(!currentSession?.user?.id)return RH.toast('লগইন প্রয়োজন।',false);
+ const {data:existing,error:checkError}=await sb.from('saved_biodata').select('id').eq('user_id',currentSession.user.id).eq('biodata_id',biodataId).maybeSingle();
+ if(checkError)return RH.toast('সংরক্ষণ যাচাই করা যায়নি: '+RH.esc(checkError.message),false);
+ if(existing)return RH.toast('এই বায়োডাটা আগে থেকেই সংরক্ষিত আছে।');
+ const {error}=await sb.from('saved_biodata').insert({user_id:currentSession.user.id,biodata_id:biodataId});
+ if(error)return RH.toast('সংরক্ষণ করা যায়নি: '+RH.esc(error.message),false);
+ RH.toast('বায়োডাটা সংরক্ষিত হয়েছে।');
+}
+async function loadSavedBiodata(){
+ const el=document.getElementById('memberSavedBiodataList');if(!el||!currentSession?.user?.id)return;
+ el.innerHTML='সংরক্ষিত বায়োডাটা লোড হচ্ছে...';
+ const {data,error}=await sb.rpc('member_list_saved_biodata');
+ if(error){el.innerHTML='<div class="alert alert-error">সংরক্ষিত তালিকা লোড হয়নি: '+RH.esc(error.message)+'</div>';return;}
+ if(!data?.length){el.innerHTML='<div class="alert alert-info">এখনো কোনো বায়োডাটা সংরক্ষণ করেননি। প্রার্থী খুঁজুন থেকে পছন্দের প্রার্থী সংরক্ষণ করতে পারবেন।</div>';return;}
+ const type={male:'পাত্র',female:'পাত্রী',boy_khunsha:'ছেলে খুনসা',girl_khunsha:'মেয়ে খুনসা'};
+ el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>ধরন</th><th>বয়স</th><th>বিভাগ</th><th>জেলা</th><th>বৈবাহিক অবস্থা</th><th>শিক্ষা</th><th>সংরক্ষণের সময়</th><th>কাজ</th></tr></thead><tbody>'+data.map(b=>'<tr><td>'+RH.esc(b.biodata_code_masked||'—')+'</td><td>'+RH.esc(type[b.applicant_type]||b.applicant_type||'—')+'</td><td>'+(b.age||'—')+'</td><td>'+RH.esc(b.current_division||'—')+'</td><td>'+RH.esc(b.current_district||'—')+'</td><td>'+RH.esc(b.marital_status||'—')+'</td><td>'+RH.esc(b.education_type||'—')+'</td><td>'+RH.fmtDate(b.saved_at)+'</td><td><button class="btn btn-small" onclick="openRequest(\''+b.biodata_id+'\')">অনুরোধ</button> <button class="btn btn-small btn-secondary" onclick="addToCompareById(\''+b.biodata_id+'\')">তুলনা</button> <button class="btn btn-small btn-danger" onclick="removeSavedBiodata(\''+b.biodata_id+'\')">বাদ দিন</button></td></tr>').join('')+'</tbody></table></div>';
+}
+async function removeSavedBiodata(id){
+ const {error}=await sb.from('saved_biodata').delete().eq('user_id',currentSession.user.id).eq('biodata_id',id);
+ if(error)return RH.toast('তালিকা থেকে বাদ দেওয়া যায়নি: '+RH.esc(error.message),false);
+ RH.toast('সংরক্ষিত তালিকা থেকে বাদ দেওয়া হয়েছে।');loadSavedBiodata();
+}
 async function markMemberNotificationRead(id,targetId='notificationsList'){
  const {error}=await sb.from('notifications').update({is_read:true}).eq('id',id).eq('user_id',currentSession.user.id);
  if(error)return RH.toast('নোটিফিকেশন আপডেট হয়নি: '+RH.esc(error.message),false);
@@ -893,7 +916,7 @@ async function loadBrowse() {
   const district=(document.getElementById('filterDistrict')?.value||'').trim().toLocaleLowerCase(),ageMin=Number(document.getElementById('filterAgeMin')?.value||0),ageMax=Number(document.getElementById('filterAgeMax')?.value||0),marital=(document.getElementById('filterMarital')?.value||'').trim().toLocaleLowerCase(),education=(document.getElementById('filterEducation')?.value||'').trim().toLocaleLowerCase();
   const filtered=data.filter(b=>{const age=Number(b.age||0);return (!district||String(b.current_district||'').toLocaleLowerCase().includes(district))&&(!ageMin||(age&&age>=ageMin))&&(!ageMax||(age&&age<=ageMax))&&(!marital||String(b.marital_status||'').toLocaleLowerCase().includes(marital))&&(!education||String(b.education_type||'').toLocaleLowerCase().includes(education));});
   if(!filtered.length){el.innerHTML='<div class="alert alert-info">এই শর্তে কোনো প্রার্থী পাওয়া যায়নি।</div>';return;}
-  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>ধরন</th><th>বয়স</th><th>বিভাগ</th><th>জেলা</th><th>বৈবাহিক অবস্থা</th><th>শিক্ষা</th><th>উচ্চতা</th><th>গায়ের রং</th><th>কাজ</th></tr></thead><tbody>'+filtered.map(b=>{const typeLabel={male:'পাত্র',female:'পাত্রী',boy_khunsha:'ছেলে খুনসা',girl_khunsha:'মেয়ে খুনসা'}[b.applicant_type]||b.applicant_type;const action=b.has_requested?'<span class="badge badge-pending">অনুরোধ পাঠানো হয়েছে</span>':'<button class="btn btn-small" onclick="openRequest(\''+b.biodata_id+'\')">বিস্তারিত দেখতে অনুরোধ</button>';return '<tr><td>'+RH.esc(b.biodata_code_masked||'—')+'</td><td>'+RH.esc(typeLabel)+'</td><td>'+(b.age||'—')+'</td><td>'+RH.esc(b.current_division||'—')+'</td><td>'+RH.esc(b.current_district||'—')+'</td><td>'+RH.esc(b.marital_status||'—')+'</td><td>'+RH.esc(b.education_type||'—')+'</td><td>'+RH.esc(b.height||'—')+'</td><td>'+RH.esc(b.complexion||'—')+'</td><td>'+action+'</td></tr>';}).join('')+'</tbody></table></div>';
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>ধরন</th><th>বয়স</th><th>বিভাগ</th><th>জেলা</th><th>বৈবাহিক অবস্থা</th><th>শিক্ষা</th><th>উচ্চতা</th><th>গায়ের রং</th><th>কাজ</th></tr></thead><tbody>'+filtered.map(b=>{const typeLabel={male:'পাত্র',female:'পাত্রী',boy_khunsha:'ছেলে খুনসা',girl_khunsha:'মেয়ে খুনসা'}[b.applicant_type]||b.applicant_type;const action=(b.has_requested?'<span class="badge badge-pending">অনুরোধ পাঠানো হয়েছে</span>':'<button class="btn btn-small" onclick="openRequest(\''+b.biodata_id+'\')">বিস্তারিত দেখতে অনুরোধ</button>')+' <button class="btn btn-small btn-secondary" onclick="saveBiodataForLater(\''+b.biodata_id+'\')"><i class="fas fa-bookmark"></i> সংরক্ষণ</button>';return '<tr><td>'+RH.esc(b.biodata_code_masked||'—')+'</td><td>'+RH.esc(typeLabel)+'</td><td>'+(b.age||'—')+'</td><td>'+RH.esc(b.current_division||'—')+'</td><td>'+RH.esc(b.current_district||'—')+'</td><td>'+RH.esc(b.marital_status||'—')+'</td><td>'+RH.esc(b.education_type||'—')+'</td><td>'+RH.esc(b.height||'—')+'</td><td>'+RH.esc(b.complexion||'—')+'</td><td>'+action+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 document.getElementById('searchBtn').addEventListener('click', loadBrowse);
 
@@ -1714,6 +1737,7 @@ async function loadAuditLogs() {
   if(!nav)return;
   const memberItems=[
     ['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং','member'],
+    ['saved','fa-bookmark','সংরক্ষিত বায়োডাটা','member'],
     ['member-notifications','fa-bell','নোটিফিকেশন কেন্দ্র','member'],
     ['member-compare','fa-scale-balanced','বায়োডাটা তুলনা','member'],
     ['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস','member'],
@@ -1734,11 +1758,12 @@ async function loadAuditLogs() {
   memberLauncher.id='memberFeatureLauncher';
   memberLauncher.className='member-feature-launcher';
   memberLauncher.innerHTML='<h2 class="member-feature-heading"><i class="fas fa-th-large"></i> সকল ফিচার</h2><div class="member-feature-grid">'+[
-    ['my-biodata','fa-file-alt','আমার বায়োডাটা'],['member-notifications','fa-bell','নোটিফিকেশন কেন্দ্র'],['member-payments','fa-receipt','পেমেন্ট তথ্য'],['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
+    ['my-biodata','fa-file-alt','আমার বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-notifications','fa-bell','নোটিফিকেশন কেন্দ্র'],['member-payments','fa-receipt','পেমেন্ট তথ্য'],['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
   ].map(([tab,ico,label])=>'<button type="button" class="member-feature-card" data-open-tab="'+tab+'" aria-label="'+label+'"><i class="fas '+ico+'"></i><span>'+label+'</span></button>').join('')+'</div>';
   document.getElementById('panel-home')?.prepend(memberLauncher);
   memberLauncher.querySelectorAll('[data-open-tab]').forEach(card=>card.addEventListener('click',()=>document.querySelector('#dashboardSidebar [data-tab="'+card.dataset.openTab+'"]')?.click()));
   const panels=[
+    ['saved','<div class="section-title"><i class="fas fa-bookmark"></i> সংরক্ষিত বায়োডাটা</div><p class="text-muted">প্রার্থী তালিকা থেকে সংরক্ষণ করা বায়োডাটা এখানে থাকবে।</p><button class="btn btn-secondary mb-2" type="button" onclick="loadSavedBiodata()">রিফ্রেশ</button><div id="memberSavedBiodataList">লোড হচ্ছে...</div>'],
     ['member-notifications','<div class="section-title"><i class="fas fa-bell"></i> নোটিফিকেশন কেন্দ্র</div><p class="text-muted">অ্যাডমিনের পাঠানো বার্তা ও আপনার অ্যাকাউন্ট-সংক্রান্ত আপডেট এখানে পাবেন।</p><div id="memberNotificationsList">লোড হচ্ছে...</div>'],
     ['member-payments','<div class="section-title"><i class="fas fa-receipt"></i> আমার পেমেন্ট তথ্য</div><p class="text-muted">আপনার বায়োডাটার সঙ্গে যুক্ত সব পেমেন্ট রেকর্ড নিচের টেবিলে দেখানো হবে।</p><div id="memberPaymentHistory">পেমেন্ট তথ্য লোড হচ্ছে...</div>'],
     ['member-matches','<div class="section-title"><i class="fas fa-wand-magic-sparkles"></i> আপনার পছন্দের সঙ্গে মিল থাকা প্রার্থী</div><p class="text-muted">বয়স, এলাকা, শিক্ষা, বৈবাহিক অবস্থা ও ভেরিফিকেশন বিবেচনায় মিলের স্কোর দেখানো হবে।</p><button class="btn btn-secondary mb-2" onclick="loadSmartMatches()">রিফ্রেশ</button><div id="smartMatchesList">লোড হচ্ছে...</div>'],
@@ -1761,6 +1786,7 @@ async function loadAuditLogs() {
       btn.classList.add('active');document.getElementById('panel-'+btn.dataset.tab)?.classList.add('active');
       if(typeof closeDashboardSidebar==='function')closeDashboardSidebar();
       if(btn.dataset.tab==='my-biodata')loadMemberOwnBiodata();
+      if(btn.dataset.tab==='saved')loadSavedBiodata();
       if(btn.dataset.tab==='member-notifications')loadNotifications('memberNotificationsList');
       if(btn.dataset.tab==='member-payments')loadMemberPaymentHistory();
       if(btn.dataset.tab==='member-matches')loadSmartMatches();
