@@ -628,8 +628,11 @@ body.admin-page .btn:hover{transform:translateY(-2px);box-shadow:0 7px 14px rgba
       </div>
       <div id="adminMemberSearchResults" class="mt-2"></div>
     </div>
-    <div class="admin-actions mb-2">
-      <button class="btn btn-small btn-secondary" onclick="loadAdminBiodata()"><i class="fas fa-rotate" aria-hidden="true"></i> রিফ্রেশ</button>
+    <div class="admin-actions mb-2" role="group" aria-label="বায়োডাটার অবস্থা অনুযায়ী তালিকা">
+      <button type="button" class="btn btn-small btn-secondary" onclick="loadAdminBiodata('pending')"><i class="fas fa-hourglass-half" aria-hidden="true"></i> অপেক্ষমাণ বায়োডাটা</button>
+      <button type="button" class="btn btn-small btn-secondary" onclick="loadAdminBiodata('revision_requested')"><i class="fas fa-file-pen" aria-hidden="true"></i> সংশোধনের অপেক্ষায়</button>
+      <button type="button" class="btn btn-small btn-secondary" onclick="loadAdminBiodata('approved')"><i class="fas fa-circle-check" aria-hidden="true"></i> অনুমোদিত বায়োডাটা</button>
+      <button type="button" class="btn btn-small btn-secondary" onclick="loadAdminBiodata()"><i class="fas fa-rotate" aria-hidden="true"></i> রিফ্রেশ</button>
     </div>
     <div id="adminBiodataList">লোড হচ্ছে...</div>
   </div>
@@ -1577,14 +1580,14 @@ async function loadAdminViewPermissions() {
   const {data,error}=await sb.rpc('admin_list_biodata_view_permissions');
   if(error){el.innerHTML=`<div class="alert alert-error">অনুমতি তালিকা লোড হয়নি: ${RH.esc(error.message)}</div>`;return;}
   if(!data?.length){el.innerHTML='<div class="alert alert-info">সাম্প্রতিক কোনো সাময়িক অনুমতি নেই।</div>';return;}
-  el.innerHTML=data.map(p=>{
+  const rows=data.map(p=>{
     const active=!p.revoked_at && new Date(p.expires_at)>new Date();
-    return `<div class="card" style="padding:12px;margin:.6rem 0"><strong>${RH.esc(p.viewer_code)} (${RH.esc(p.viewer_name||'')})</strong> → <strong>${RH.esc(p.target_code)} (${RH.esc(p.target_name||'')})</strong>
-      <div class="muted-small">মেয়াদ: ${RH.fmtDate(p.expires_at)} | ${active?'সক্রিয়':p.revoked_at?'বাতিল':'মেয়াদ শেষ'}</div>
-      ${active && p.expires_at ? `<div class="countdown-wrap" data-expires="${p.expires_at}" style="margin-top:.5rem">${renderCountdown(p.expires_at)}</div>` : ''}
-      ${!p.revoked_at?`<div class="admin-actions mt-1"><button class="btn btn-small btn-warning" onclick="extendBiodataView('${p.id}')">${active?'আরও সময় দিন':'আবার অনুমতি দিন'}</button><button class="btn btn-small btn-danger" onclick="revokeBiodataView('${p.id}')">অনুমতি বাতিল</button></div>`:''}
-    </div>`;
+    const status=active?'সক্রিয়':p.revoked_at?'বাতিল':'মেয়াদ শেষ';
+    const countdown=active&&p.expires_at?`<div class="countdown-wrap" data-expires="${p.expires_at}">${renderCountdown(p.expires_at)}</div>`:'—';
+    const actions=!p.revoked_at?`<button class="btn btn-small btn-warning" onclick="extendBiodataView('${p.id}')">${active?'আরও সময় দিন':'আবার অনুমতি দিন'}</button> <button class="btn btn-small btn-danger" onclick="revokeBiodataView('${p.id}')">অনুমতি বাতিল</button>`:'—';
+    return `<tr><td><strong>${RH.esc(p.viewer_code||'—')}</strong><div>${RH.esc(p.viewer_name||'')}</div></td><td><strong>${RH.esc(p.target_code||'—')}</strong><div>${RH.esc(p.target_name||'')}</div></td><td>${RH.fmtDate(p.expires_at)}</td><td>${countdown}</td><td>${status}</td><td>${actions}</td></tr>`;
   }).join('');
+  el.innerHTML=`<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>যিনি দেখবেন</th><th>যার বায়োডাটা দেখবেন</th><th>মেয়াদ শেষ</th><th>অবশিষ্ট সময়</th><th>অবস্থা</th><th>কাজ</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   startAllCountdowns();
 }
 async function extendBiodataView(id) {
