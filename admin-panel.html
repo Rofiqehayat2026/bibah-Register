@@ -353,12 +353,13 @@ body.admin-page #dashboardSidebar #tabAdminHome{font-size:0}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .smart-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
 .smart-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1}
-.smart-feature-icon{display:grid;place-items:center;min-width:0;min-height:76px;border:1px solid #e1e9df;border-radius:17px;background:linear-gradient(145deg,#fff,#f3f7f1);color:#176b4b;box-shadow:0 6px 16px rgba(22,66,46,.06);cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
-.smart-feature-icon i{font-size:1.55rem;color:#ae8538}
+.smart-feature-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:112px;padding:14px 8px;border:1px solid #e1e9df;border-radius:17px;background:linear-gradient(145deg,#fff,#f3f7f1);color:#176b4b;box-shadow:0 6px 16px rgba(22,66,46,.06);cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;text-align:center}
+.smart-feature-icon i{font-size:1.65rem;color:#ae8538;line-height:1}
+.smart-feature-icon .smart-feature-label{display:block;font-size:.82rem;font-weight:700;line-height:1.35;color:#174f3b;white-space:normal;overflow-wrap:anywhere}
 .smart-feature-icon:hover,.smart-feature-icon:focus-visible,.smart-feature-icon.active{outline:none;transform:translateY(-2px);border-color:#c7a45e;box-shadow:0 10px 22px rgba(22,66,46,.12);background:linear-gradient(145deg,#fff,#edf5ed)}
 .smart-feature-icon.active i{color:#176b4b}
 .smart-feature-panel{margin:0 0 14px}
-@media(max-width:560px){.smart-dashboard-head{align-items:stretch}.smart-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.smart-feature-icon{min-height:62px;border-radius:13px}.smart-feature-icon i{font-size:1.25rem}.smart-actions{justify-content:flex-end}}
+@media(max-width:560px){.smart-dashboard-head{align-items:stretch}.smart-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.smart-feature-icon{min-height:94px;padding:12px 5px;gap:8px;border-radius:13px}.smart-feature-icon i{font-size:1.45rem}.smart-feature-icon .smart-feature-label{font-size:.72rem;line-height:1.3}.smart-actions{justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){.smart-feature-icon{transition:none}}
 
 
@@ -504,10 +505,10 @@ body.dashboard-initializing::before{content:"প্রশাসনিক পর�
     <div class="smart-dashboard-head">
       <h2 class="sr-only">স্মার্ট প্রশাসনিক বিশ্লেষণ</h2>
       <div class="smart-feature-grid" role="group" aria-label="স্মার্ট বিশ্লেষণের বিভাগ">
-        <button type="button" class="smart-feature-icon active" data-smart-key="activity" title="কার্যক্রমের প্রবণতা" aria-label="কার্যক্রমের প্রবণতা" onclick="openSmartFeature('activity')"><i class="fas fa-chart-column" aria-hidden="true"></i></button>
-        <button type="button" class="smart-feature-icon" data-smart-key="views" title="প্রোফাইল ভিউ বিশ্লেষণ" aria-label="প্রোফাইল ভিউ বিশ্লেষণ" onclick="openSmartFeature('views')"><i class="fas fa-eye" aria-hidden="true"></i></button>
-        <button type="button" class="smart-feature-icon" data-smart-key="health" title="সিস্টেম হেলথ মনিটর" aria-label="সিস্টেম হেলথ মনিটর" onclick="openSmartFeature('health')"><i class="fas fa-heart-pulse" aria-hidden="true"></i></button>
-        <button type="button" class="smart-feature-icon" data-smart-key="backup" title="ডেটা ব্যাকআপ নির্দেশনা" aria-label="ডেটা ব্যাকআপ নির্দেশনা" onclick="openSmartFeature('backup')"><i class="fas fa-database" aria-hidden="true"></i></button>
+        <button type="button" class="smart-feature-icon active" data-smart-key="activity" title="কার্যক্রমের প্রবণতা" aria-label="কার্যক্রমের প্রবণতা" onclick="openSmartFeature('activity')"><i class="fas fa-chart-column" aria-hidden="true"></i><span class="smart-feature-label">কার্যক্রমের প্রবণতা</span></button>
+        <button type="button" class="smart-feature-icon" data-smart-key="views" title="প্রোফাইল ভিউ বিশ্লেষণ" aria-label="প্রোফাইল ভিউ বিশ্লেষণ" onclick="openSmartFeature('views')"><i class="fas fa-eye" aria-hidden="true"></i><span class="smart-feature-label">প্রোফাইল ভিউ বিশ্লেষণ</span></button>
+        <button type="button" class="smart-feature-icon" data-smart-key="health" title="সিস্টেম হেলথ মনিটর" aria-label="সিস্টেম হেলথ মনিটর" onclick="openSmartFeature('health')"><i class="fas fa-heart-pulse" aria-hidden="true"></i><span class="smart-feature-label">সিস্টেম হেলথ মনিটর</span></button>
+        <button type="button" class="smart-feature-icon" data-smart-key="backup" title="ডেটা ব্যাকআপ নির্দেশনা" aria-label="ডেটা ব্যাকআপ নির্দেশনা" onclick="openSmartFeature('backup')"><i class="fas fa-database" aria-hidden="true"></i><span class="smart-feature-label">ডেটা ব্যাকআপ নির্দেশনা</span></button>
       </div>
       <div class="smart-actions">
         <button class="btn btn-secondary btn-small" type="button" title="তথ্য রিফ্রেশ" aria-label="তথ্য রিফ্রেশ" onclick="loadAdminSmartDashboard()"><i class="fas fa-rotate"></i></button>
