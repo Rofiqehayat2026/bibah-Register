@@ -1439,7 +1439,7 @@ function applyRoleUI() {
   const names = {member:'সদস্য',admin:'অ্যাডমিন',super_admin:'সুপার অ্যাডমিন'};
   document.getElementById('dashboardHeading').innerHTML = `<i class="fas fa-user-circle"></i> ${names[currentRole]} ড্যাশবোর্ড`;
   const chip = document.getElementById('roleChip');
-  chip.textContent = names[currentRole]; chip.classList.remove('hidden');
+  if (chip) { chip.textContent = names[currentRole]; chip.classList.remove('hidden'); }
 
   document.querySelectorAll('.role-member').forEach(x => x.classList.toggle('hidden', currentRole !== 'member'));
   document.querySelectorAll('.role-admin').forEach(x => x.classList.toggle('hidden', currentRole === 'member'));
