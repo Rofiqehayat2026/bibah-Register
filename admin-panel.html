@@ -1780,127 +1780,98 @@ async function toggleAdminActive(userId,active) {
 // ============ ADMIN BIODATA A4 PRINT ============
 function printAdminBiodata(id) {
   const record = adminBiodataCache[id];
-  if (!record) return RH.toast('বায়োডাটার তথ্য তালিকায় পাওয়া যায়নি। সংশ্লিষ্ট তালিকা আবার খুলে প্রিন্ট করুন।', false);
+  if (!record) return RH.toast('বায়োডাটার তথ্য তালিকায় পাওয়া যায়নি। সংশ্লিষ্ট বায়োডাটা তালিকা আবার খুলে প্রিন্ট করুন।', false);
   const d = record.form_data && typeof record.form_data === 'object' ? record.form_data : {};
   const labels = {
-    applicantType:'সদস্যের ধরন',fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',ageField:'বয়স',nid:'জাতীয় পরিচয়পত্র নম্বর',mobile:'মোবাইল নম্বর',whatsapp:'হোয়াটসঅ্যাপ নম্বর',
-    'মোবাইল (হোয়াটসএপ) নম্বর':'হোয়াটসঅ্যাপ নম্বর',alternatePhone:'বিকল্প মোবাইল নম্বর',email:'ইমেইল',
-    currentVillage:'বর্তমান গ্রাম / বাড়ি / রোড',currentPostOffice:'বর্তমান ডাকঘর',currentThana:'বর্তমান থানা / উপজেলা',currentDistrict:'বর্তমান জেলা',currentDivision:'বর্তমান বিভাগ',currentUnion:'বর্তমান ইউনিয়ন / পৌরসভা',currentWard:'বর্তমান ওয়ার্ড নম্বর',
-    permanentVillage:'স্থায়ী গ্রাম / বাড়ি / রোড',permanentPostOffice:'স্থায়ী ডাকঘর',permanentThana:'স্থায়ী থানা / উপজেলা',permanentDistrict:'স্থায়ী জেলা',permanentDivision:'স্থায়ী বিভাগ',permanentUnion:'স্থায়ী ইউনিয়ন / পৌরসভা',permanentWard:'স্থায়ী ওয়ার্ড নম্বর',
-    guardianName:'অভিভাবকের নাম',guardianRelation:'সম্পর্ক',guardianPhone:'অভিভাবকের মোবাইল',
+    fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',nid:'NID',mobile:'মোবাইল',whatsapp:'WhatsApp',telegram:'Telegram',
+    currentThana:'থানা / উপজেলা',currentDistrict:'জেলা',currentDivision:'বিভাগ',currentUnion:'ইউনিয়ন / পৌরসভা',
+    currentVillage:'গ্রাম / মহল্লা',currentPostOffice:'ডাকঘর',currentWard:'ওয়ার্ড নং',permanentDistrict:'স্থায়ী জেলা',
+    guardianName:'অভিভাবকের নাম',guardianRelation:'সম্পর্ক',guardianPhone:'অভিভাবকের নম্বর',
     height:'উচ্চতা',weight:'ওজন',complexion:'গায়ের রং',physicalProblem:'শারীরিক সমস্যা',physicalProblemDetail:'সমস্যার বিবরণ',
-    fatherName:'পিতার নাম',fatherJob:'পিতার পেশা',motherName:'মাতার নাম',motherJob:'মাতার পেশা',brothers:'ভাইয়ের সংখ্যা',sisters:'বোনের সংখ্যা',
-    brotherProfession:'ভাইদের পেশা',sisterProfession:'বোনদের পেশা',siblingPosition:'ভাই-বোনদের মধ্যে অবস্থান',
-    salah:'পাঁচ ওয়াক্ত সালাত',parda:'পর্দা / দাড়ি',pardaDetail:'পর্দা / দাড়ির বিবরণ',mahram:'মাহরাম মেনে চলা',avoidHaram:'হারাম বর্জন',ownDeeniDetail:'নিজের দ্বীনি অবস্থা',mazhab:'মাযহাব',fiqhDetail:'ফিকহের বিবরণ',
-    educationType:'শিক্ষার ধরন',educationQualifications:'শিক্ষাগত যোগ্যতা',educationDetail:'শিক্ষাগত বিবরণ',economicStatus:'অর্থনৈতিক অবস্থা',monthlyIncome:'মাসিক আয়',incomeSource:'আয়ের উৎস',
-    groomMaritalStatus:'পাত্রের বৈবাহিক অবস্থা',brideMaritalStatus:'পাত্রীর বৈবাহিক অবস্থা',childrenBoys:'ছেলের সংখ্যা',childrenGirls:'মেয়ের সংখ্যা',
-    prefAge:'প্রত্যাশিত বয়স',prefAgeFrom:'প্রত্যাশিত বয়স (সর্বনিম্ন)',prefAgeTo:'প্রত্যাশিত বয়স (সর্বোচ্চ)',prefHeight:'প্রত্যাশিত উচ্চতা',prefHeightFrom:'প্রত্যাশিত উচ্চতা (সর্বনিম্ন)',prefHeightTo:'প্রত্যাশিত উচ্চতা (সর্বোচ্চ)',prefArea:'পছন্দের এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদা'
+    fatherName:'পিতার নাম',fatherJob:'পিতার পেশা',motherName:'মাতার নাম',motherJob:'মাতার পেশা',
+    brothers:'ভাই',sisters:'বোন',siblingPosition:'ভাই/বোনদের মধ্যে অবস্থান',
+    salah:'৫ ওয়াক্ত সালাত',parda:'পর্দা / দাড়ি',mahram:'মাহরাম',avoidHaram:'হারাম বর্জন',
+    ownDeeniDetail:'নিজের দ্বীনি অবস্থা',mazhab:'মাযহাব',educationType:'শিক্ষার ধরন',
+    educationQualifications:'নির্বাচিত শিক্ষাগত যোগ্যতা',educationDetail:'অতিরিক্ত শিক্ষাগত বিবরণ',economicStatus:'অর্থনৈতিক অবস্থা',monthlyIncome:'মাসিক আয় (টাকা)',incomeSource:'আয়ের উৎস',
+    groomMaritalStatus:'পাত্রের বৈবাহিক অবস্থা',brideMaritalStatus:'পাত্রীর বৈবাহিক অবস্থা',
+    prefAge:'প্রত্যাশিত বয়স',prefAgeFrom:'প্রত্যাশিত বয়স (সর্বনিম্ন)',prefAgeTo:'প্রত্যাশিত বয়স (সর্বোচ্চ)',
+    prefHeight:'প্রত্যাশিত উচ্চতা',prefHeightFrom:'প্রত্যাশিত উচ্চতা (সর্বনিম্ন)',prefHeightTo:'প্রত্যাশিত উচ্চতা (সর্বোচ্চ)',
+    prefArea:'পছন্দের এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদ'
   };
   const groups = [
-    {title:'ব্যক্তিগত পরিচিতি ও যোগাযোগ',keys:['applicantType','fullName','dob','ageField','nid','mobile','whatsapp','alternatePhone','email']},
-    {title:'বর্তমান ঠিকানা',keys:['currentVillage','currentPostOffice','currentUnion','currentWard','currentThana','currentDistrict','currentDivision']},
-    {title:'স্থায়ী ঠিকানা',keys:['permanentVillage','permanentPostOffice','permanentUnion','permanentWard','permanentThana','permanentDistrict','permanentDivision']},
-    {title:'অভিভাবকের তথ্য',keys:['guardianName','guardianRelation','guardianPhone']},
+    {title:'ব্যক্তিগত পরিচিতি ও যোগাযোগ',keys:['dob','mobile','whatsapp','telegram','nid']},
+    {title:'ঠিকানা ও অভিভাবক',keys:['currentVillage','currentPostOffice','currentUnion','currentWard','currentThana','currentDistrict','currentDivision','permanentDistrict','guardianName','guardianRelation','guardianPhone']},
     {title:'শারীরিক তথ্য',keys:['height','weight','complexion','physicalProblem','physicalProblemDetail']},
-    {title:'পারিবারিক তথ্য',keys:['fatherName','fatherJob','motherName','motherJob','brothers','sisters','brotherProfession','sisterProfession','siblingPosition']},
-    {title:'দ্বীনি অবস্থা',keys:['salah','parda','pardaDetail','mahram','avoidHaram','ownDeeniDetail','mazhab','fiqhDetail']},
-    {title:'শিক্ষা ও পেশাগত তথ্য',keys:['educationType','educationQualifications','educationDetail']},
-    {title:'আর্থিক তথ্য',keys:['economicStatus','monthlyIncome','incomeSource']},
-    {title:'বৈবাহিক অবস্থা ও সন্তান',keys:['groomMaritalStatus','brideMaritalStatus','childrenBoys','childrenGirls']},
-    {title:'প্রত্যাশিত জীবনসঙ্গীর তথ্য',keys:['prefAge','prefAgeFrom','prefAgeTo','prefHeight','prefHeightFrom','prefHeightTo','prefArea','prefEducation','extraRequirements']}
+    {title:'পারিবারিক তথ্য',keys:['fatherName','fatherJob','motherName','motherJob','brothers','sisters','siblingPosition']},
+    {title:'দ্বীনি অবস্থা',keys:['salah','parda','mahram','avoidHaram','ownDeeniDetail','mazhab']},
+    {title:'শিক্ষা ও অর্থনৈতিক অবস্থা',keys:['educationType','educationDetail','economicStatus','monthlyIncome','incomeSource']},
+    {title:'বৈবাহিক অবস্থা ও জীবনসঙ্গীর চাহিদা',keys:['groomMaritalStatus','brideMaritalStatus','prefAge','prefAgeFrom','prefAgeTo','prefHeight','prefHeightFrom','prefHeightTo','prefArea','prefEducation','extraRequirements']}
   ];
   const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const show = v => Array.isArray(v) ? v.filter(x=>x!==null&&x!==undefined&&String(x).trim()!=='').join(', ') : v && typeof v==='object' ? Object.entries(v).map(([k,x])=>k+': '+String(x??'')).join(' · ') : typeof v==='boolean' ? (v?'হ্যাঁ':'না') : String(v??'').trim();
-  const typeMap={male:'পাত্র',female:'পাত্রী',boy_khunsha:'ছেলে খুনসা',girl_khunsha:'মেয়ে খুনসা'};
+  const show = v => Array.isArray(v) ? v.filter(Boolean).join(', ') : typeof v==='boolean' ? (v?'হ্যাঁ':'না') : String(v??'').trim();
   const used = new Set(groups.flatMap(g=>g.keys));
-  const extras = Object.keys(d).filter(k=>!used.has(k)&&show(d[k])!=='');
-  if(extras.length) groups.push({title:'অন্যান্য তথ্য',keys:extras});
-  const sections = groups.map(g=>{
+  const extraKeys = Object.keys(d).filter(k=>!used.has(k) && show(d[k])!=='');
+  if(extraKeys.length) groups.push({title:'অন্যান্য তথ্য',keys:extraKeys});
+  const typeMap={male:'পাত্র',female:'পাত্রী',boy_khunsha:'ছেলে খুনসা',girl_khunsha:'মেয়ে খুনসা'};
+  const sections=groups.map(g=>{
     const entries=g.keys.map(k=>{
       let v=d[k];
-      if(k==='fullName')v=v||record.full_name;
-      if(k==='dob')v=v||record.date_of_birth||record.dob;
-      if(k==='mobile')v=v||record.phone||record.mobile;
-      if(k==='currentDistrict')v=v||record.current_district;
-      if(k==='currentDivision')v=v||record.current_division;
-      if(k==='permanentDistrict')v=v||record.permanent_district;
-      if(k==='groomMaritalStatus'||k==='brideMaritalStatus')v=v||record.marital_status;
-      const value=show(v); if(!value)return '';
-      const wide=['ownDeeniDetail','educationDetail','incomeSource','physicalProblemDetail','extraRequirements','brotherProfession','sisterProfession','fiqhDetail','pardaDetail'].includes(k)||value.length>58;
-      return '<div class="field '+(wide?'wide':'')+'"><b>'+esc(labels[k]||k)+' :</b><span>'+esc(value)+'</span></div>';
+      if(k==='dob') v=v||record.dob;
+      if(k==='currentDistrict') v=v||record.current_district;
+      if(k==='currentDivision') v=v||record.current_division;
+      if(k==='permanentDistrict') v=v||record.permanent_district;
+      if(k==='groomMaritalStatus'||k==='brideMaritalStatus') v=v||record.marital_status;
+      const value=show(v); if(!value) return '';
+      const wide=['ownDeeniDetail','educationDetail','incomeSource','physicalProblemDetail','extraRequirements'].includes(k) || value.length>65;
+      return `<div class="item ${wide?'wide':''}"><span class="label">${esc(labels[k]||k)}:</span><span class="value">${esc(value)}</span></div>`;
     }).filter(Boolean).join('');
-    return entries?'<section class="section"><h2>'+esc(g.title)+'</h2><div class="fields">'+entries+'</div></section>':'';
+    return entries?`<section class="section"><h2>${esc(g.title)}</h2><div class="items">${entries}</div></section>`:'';
   }).join('');
-  const statusMap={pending:'অপেক্ষমাণ',approved:'অনুমোদিত',rejected:'বাতিল',suspended:'স্থগিত',revision_requested:'সংশোধন প্রয়োজন'};
-  const dateFmt=v=>v?new Date(v).toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'}):'—';
   const popup=window.open('','_blank');
-  if(!popup)return RH.toast('পপ-আপ ব্লক হয়েছে। এই সাইটের Pop-ups Allow করে আবার চেষ্টা করুন।',false);
+  if(!popup) return RH.toast('পপ-আপ ব্লক হয়েছে। এই সাইটের Pop-ups Allow করে আবার চেষ্টা করুন।',false);
   popup.document.open();
-  popup.document.write(\`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\${esc(record.biodata_code||'সদস্য তথ্য')} - A4</title>
+  popup.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(record.biodata_code||'বায়োডাটা')} - A4</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-  *{box-sizing:border-box}body{margin:0;background:#edf2ef;color:#253b34;font-family:'Noto Sans Bengali',sans-serif;line-height:1.35}
-  .toolbar{max-width:210mm;margin:10px auto;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:13px}.toolbar button{border:0;border-radius:7px;padding:10px 17px;background:#087b59;color:white;font:600 14px 'Noto Sans Bengali';cursor:pointer}
-  .sheet{width:210mm;height:297mm;margin:0 auto 15px;padding:10mm 11mm 8mm;background:white;box-shadow:0 5px 25px #173b2c20;overflow:hidden}
-  .sheet-content{transform-origin:top left;width:100%}
-  .head{display:flex;align-items:center;gap:4mm;border-bottom:2px solid #15946c;padding-bottom:3mm;margin-bottom:3mm}
-  .seal{width:17mm;height:17mm;flex:none;border:2px solid #15946c;border-radius:50%;display:grid;place-items:center;color:#087b59;font-size:20pt;font-weight:800}
-  .brand{flex:1}.brand h1{margin:0;color:#086b4e;font-size:16pt;font-weight:800}.brand p{margin:0;color:#65766e;font-size:8pt}
-  .page-meta{text-align:right;font-size:7.5pt;color:#52655c;white-space:nowrap}
-  .doc-title{text-align:center;background:#e9f8f1;border:1px solid #8ac8ad;border-radius:4px;padding:1.7mm;margin-bottom:2.5mm;color:#086b4e;font-size:11pt;font-weight:800}
-  .meta{display:grid;grid-template-columns:1fr 1fr;gap:1mm 4mm;margin:0 1.5mm 2.5mm;font-size:8pt}
-  .meta div{padding:1mm 0;border-bottom:1px solid #edf0ee}.meta b{color:#087452}
-  .identity{display:grid;grid-template-columns:24mm 1fr 22mm;gap:3mm;align-items:start;margin-bottom:3mm}
-  .photo{height:32mm;border:1.5px solid #15946c;border-radius:3px;display:grid;place-items:center;text-align:center;color:#718078;font-size:7pt;padding:2mm;background:#f8fbf9}.qrbox{height:25mm;width:25mm;border:1px solid #d6e5dd;padding:1mm;display:grid;place-items:center}.qrbox img,.qrbox canvas{max-width:100%;max-height:100%}.qrlabel{text-align:center;font-size:6pt;color:#60746a}
-  .person{display:grid;grid-template-columns:1fr 1fr;gap:0 4mm}
-  .person .field{font-size:8.2pt;padding:1.1mm 0}
-  .section{margin:0 0 2.3mm;break-inside:avoid}
-  .section h2{margin:0 0 1mm;padding:1.25mm 2mm;background:#07845e;color:#fff;border-radius:2px;font-size:9pt;font-weight:700}
-  .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 4mm}
-  .field{min-width:0;display:flex;gap:1.2mm;align-items:flex-start;border-bottom:1px solid #e9eeeb;padding:1mm 0;font-size:8pt;line-height:1.35;overflow-wrap:anywhere}
-  .field b{flex:none;color:#59675f;font-weight:600}.field span{min-width:0;color:#263b33;font-weight:500;overflow-wrap:anywhere}.field.wide{grid-column:1/-1}
-  .terms{border:1px solid #d6c477;background:#fffbea;border-radius:4px;padding:2mm 3mm;margin:2mm 0;font-size:7.5pt}
-  .terms h3{margin:0 0 1mm;color:#77531a;font-size:9pt}.terms p{margin:.5mm 0}
-  .declaration{border:1px solid #8ac8ad;background:#effbf5;border-radius:4px;padding:2mm 3mm;margin-top:2mm;font-size:7pt}
-  .signatures{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm;margin-top:10mm;text-align:center;font-size:7.5pt;color:#43554b}
-  .signatures div{border-top:1px solid #78877e;padding-top:1mm}
-  .empty{color:#88938d}
-  @page{size:A4 portrait;margin:0}
-  @media print{html,body{width:210mm;height:297mm;background:white}.toolbar{display:none!important}.sheet{margin:0;width:210mm;height:297mm;box-shadow:none;padding:10mm 11mm 8mm;overflow:hidden}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-  @media screen and (max-width:700px){html,body{width:100%;overflow-x:hidden}.toolbar{padding:0 10px;gap:8px;flex-wrap:wrap}.sheet{width:100%;height:auto;min-height:297mm;padding:6mm 5mm;overflow:visible}.head{gap:2mm}.brand h1{font-size:13pt}.page-meta{font-size:7pt}.identity{grid-template-columns:20mm 1fr 19mm}.photo{height:28mm}.qrbox{width:20mm;height:20mm}.meta{font-size:7pt}.field{font-size:8pt}.signatures{margin-top:8mm}}
-  </style></head><body>
-  <div class="toolbar"><span>সদস্য তথ্য বিবরণী · A4 এক পৃষ্ঠা</span><button onclick="fitAndPrint()">প্রিন্ট / PDF সংরক্ষণ</button></div>
-  <main class="sheet" id="sheet"><div class="sheet-content" id="sheetContent">
-    <header class="head"><div class="seal">জ</div><div class="brand"><h1>জান্নাতের পথে সাথীর সন্ধানে</h1><p>সদস্য নিবন্ধন ও পূর্ণাঙ্গ তথ্য বিবরণী</p></div><div class="page-meta">পৃষ্ঠা: ১/১<br>প্রিন্ট: \${dateFmt(new Date())}</div></header>
-    <div class="doc-title">সদস্য তথ্য বিবরণী (Member Profile)</div>
-    <div class="meta">
-      <div><b>সদস্য আইডি:</b> \${esc(record.biodata_code||'—')}</div><div><b>সদস্য ধরন:</b> \${esc(typeMap[record.applicant_type]||record.applicant_type||'—')}</div>
-      <div><b>স্ট্যাটাস:</b> \${esc(statusMap[record.status]||record.status||'—')}</div><div><b>যোগদান:</b> \${dateFmt(record.created_at)}</div>
-      <div><b>রেকর্ড হালনাগাদ:</b> \${dateFmt(record.updated_at)}</div><div><b>জন্ম তারিখ:</b> \${esc(show(d.dob||record.date_of_birth||record.dob)||'—')}</div>
-    </div>
-    <div class="identity"><div class="photo">ছবি<br>সংযুক্ত নেই</div><div class="person">
-      <div class="field wide"><b>নাম:</b><span>\${esc(record.full_name||d.fullName||'—')}</span></div>
-      <div class="field"><b>মোবাইল:</b><span>\${esc(show(d.mobile||record.phone)||'—')}</span></div>
-      <div class="field"><b>NID:</b><span>\${esc(show(d.nid)||'—')}</span></div>
-      <div class="field"><b>পিতার নাম:</b><span>\${esc(show(d.fatherName)||'—')}</span></div>
-      <div class="field"><b>মাতার নাম:</b><span>\${esc(show(d.motherName)||'—')}</span></div>
-      <div class="field"><b>ইমেইল:</b><span>\${esc(show(d.email)||'—')}</span></div>
-      <div class="field"><b>বৈবাহিক অবস্থা:</b><span>\${esc(show(d.groomMaritalStatus||d.brideMaritalStatus||record.marital_status)||'—')}</span></div>
-    </div><div><div class="qrbox" id="memberQr"></div><div class="qrlabel">বায়োডাটা কোড</div></div></div>
-    <div class="sections">\${sections}</div>
-    <div class="terms"><h3>সদস্যপদের শর্তাবলি</h3><p>প্রদত্ত তথ্যের সত্যতা ও গোপনীয়তা রক্ষা করা সদস্যের দায়িত্ব। অনুমতি ছাড়া ব্যক্তিগত তথ্য প্রচার বা ব্যবহার করা যাবে না।</p></div>
-    <div class="declaration"><b>অঙ্গীকার:</b> সদস্য নিবন্ধনের সময় প্রদত্ত তথ্য সত্য ও সঠিক বলে সদস্য ঘোষণা করেছেন। তথ্যের কোনো পরিবর্তন হলে যথাসময়ে কর্তৃপক্ষকে অবহিত করবেন।<br><b>সম্মতি:</b> \${record.consent_truth===true||record.consent===true?'প্রদত্ত':'রেকর্ডে সংরক্ষিত নেই'}</div>
-    <div class="signatures"><div>সদস্যের স্বাক্ষর</div><div>অভিভাবকের স্বাক্ষর</div><div>কর্তৃপক্ষের স্বাক্ষর ও সিল</div></div>
-  </div></main>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
-  const qrTarget=document.getElementById("memberQr");if(qrTarget&&window.QRCode)new QRCode(qrTarget,{text:"Biodata Code: "+\${JSON.stringify(record.biodata_code||"")}+" | Member: "+\${JSON.stringify(record.full_name||"")},width:96,height:96,colorDark:"#123d2c",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
-  function fitAndPrint(){const sheet=document.getElementById('sheet'),content=document.getElementById('sheetContent');content.style.transform='none';content.style.width='100%';const available=sheet.clientHeight;const needed=content.scrollHeight;const scale=Math.min(1,(available-2)/needed);content.style.transform='scale('+scale+')';content.style.width=(100/scale)+'%';setTimeout(()=>window.print(),120)}
-  window.addEventListener('beforeprint',()=>{const s=document.getElementById('sheet'),c=document.getElementById('sheetContent');c.style.transform='none';c.style.width='100%';const scale=Math.min(1,(s.clientHeight-2)/c.scrollHeight);c.style.transform='scale('+scale+')';c.style.width=(100/scale)+'%'});
-  </script></body></html>\`);
+  :root{--ink:#173344;--muted:#607783;--green:#176b51;--gold:#c69a43;--line:#dce7e7;--soft:#f3f8f6}
+  *{box-sizing:border-box}body{margin:0;background:#edf2f3;color:var(--ink);font-family:'Noto Sans Bengali',sans-serif;line-height:1.4}
+  .toolbar{max-width:920px;margin:16px auto 10px;display:flex;justify-content:space-between;padding:0 12px}.toolbar button{border:0;border-radius:8px;padding:9px 16px;background:var(--green);color:white;font:600 14px inherit;cursor:pointer}
+  .sheet{width:210mm;height:297mm;margin:0 auto 20px;background:white;padding:8mm 9mm 7mm;box-shadow:0 8px 35px #18354420;overflow:hidden}
+  .topline{height:4px;background:linear-gradient(90deg,var(--green),#7cae91,var(--gold));margin:-8mm -9mm 5mm}
+  .brand{text-align:center;border-bottom:1px solid var(--line);padding-bottom:3mm;margin-bottom:3mm}.brand .small{font-size:8pt;color:var(--gold);font-weight:700}.brand h1{font-size:18pt;line-height:1.2;margin:1mm 0;color:var(--green);font-weight:800}.brand .slogan{font-size:8pt;color:var(--muted)}
+  .identity{display:flex;align-items:center;justify-content:space-between;gap:6mm;background:var(--soft);border:1px solid #d8e9e0;border-radius:8px;padding:2mm 3mm;margin-bottom:3mm}.identity .name{font-size:12pt;font-weight:800}.identity .type{font-size:8pt;color:var(--green);font-weight:700}.code{text-align:right;font-size:7pt;color:var(--muted)}.code strong{display:block;color:var(--green);font-size:10pt}
+  .sections{display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm;align-items:start}.section{border:1px solid var(--line);border-radius:6px;overflow:hidden;break-inside:avoid}.section h2{font-size:8pt;margin:0;padding:1.2mm 2mm;background:#edf5f1;color:var(--green);font-weight:800;border-bottom:1px solid var(--line)}.items{padding:1.2mm 2mm;display:grid;grid-template-columns:1fr 1fr;gap:1mm 2mm}.item{min-width:0;font-size:6.6pt;display:flex;gap:1mm;align-items:flex-start;border-bottom:1px dotted #e8eeee;padding-bottom:.4mm}.item.wide{grid-column:1/-1}.label{color:var(--muted);white-space:nowrap;font-weight:500}.value{color:#203d4a;font-weight:600;overflow-wrap:anywhere}
+  .footer{margin-top:2.5mm;border-top:1px solid var(--line);padding-top:1.5mm;display:flex;justify-content:space-between;gap:4mm;font-size:6.3pt;color:var(--muted)}.footer strong{color:var(--green)}
+  @page{size:A4 portrait;margin:0}@media print{body{background:#fff}.toolbar{display:none!important}.sheet{margin:0;width:210mm;height:297mm;box-shadow:none;overflow:hidden}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+  /* Mobile screen preview: fit the phone width without shrinking the whole A4 page. */
+  @media screen and (max-width:700px){
+    html,body{width:100%;min-width:0;overflow-x:hidden}
+    .toolbar{width:100%;max-width:none;margin:10px auto;gap:10px;align-items:center;flex-wrap:wrap;padding:0 12px}
+    .toolbar span{font-size:13px}
+    .toolbar button{min-height:42px;padding:10px 14px;font-size:14px}
+    .sheet{width:100%;height:auto;min-height:297mm;margin:0 auto 14px;padding:7mm 5mm;overflow:visible;box-shadow:0 3px 16px #18354418}
+    .sections{grid-template-columns:1fr;gap:3mm}
+    .items{grid-template-columns:1fr 1fr;gap:1.5mm 2mm}
+    .item{font-size:9pt;line-height:1.45;overflow-wrap:anywhere}
+    .label{white-space:normal}
+    .brand h1{font-size:17pt}
+    .identity{gap:3mm;flex-wrap:wrap}
+  }
+  @media print{
+    html,body{width:210mm!important;min-width:210mm!important;overflow:visible!important}
+    .sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:8mm 9mm 7mm!important;overflow:hidden!important;box-shadow:none!important}
+    .sections{grid-template-columns:1fr 1fr!important;gap:2mm 3mm!important}
+    .items{grid-template-columns:1fr 1fr!important}
+  }
+
+</style></head><body><div class="toolbar"><span>বায়োডাটা প্রিন্ট প্রিভিউ · A4 এক পৃষ্ঠা</span><button onclick="window.print()">▤ প্রিন্ট / PDF সংরক্ষণ</button></div>
+  <main class="sheet"><div class="topline"></div><header class="brand"><div class="small">বিবাহের উদ্দেশ্যে পরিচিতি</div><h1>রফিকে হায়াত</h1><div class="slogan">“জান্নাতের পথে সাথীর সন্ধানে...”</div></header>
+  <div class="identity"><div><div class="type">${esc(typeMap[record.applicant_type]||record.applicant_type||'বায়োডাটা')}</div><div class="name">${esc(record.full_name||d.fullName||'নাম উল্লেখ নেই')}</div></div><div class="code">বায়োডাটা আইডি<strong>${esc(record.biodata_code||'—')}</strong></div></div>
+  <div class="sections">${sections}</div><footer class="footer"><span>ব্যক্তিগত ও গোপনীয় তথ্য — অনুমতি ছাড়া প্রচার করবেন না</span><span><strong>রফিকে হায়াত</strong> · জান্নাতের পথে সাথীর সন্ধানে</span></footer></main></body></html>`);
   popup.document.close();
   popup.focus();
 }
-
 
 // ================= AUDIT LOG =================
 async function loadAuditLogs() {
