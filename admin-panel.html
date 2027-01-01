@@ -1911,7 +1911,7 @@ async function printAdminBiodata(id) {
       const wide=['ownDeeniDetail','educationDetail','incomeSource','physicalProblemDetail','extraRequirements'].includes(k) || value.length>65;
       return `<div class="item ${wide?'wide':''}"><span class="label">${esc(labels[k]||extraLabels[k]||'অন্যান্য তথ্য')}:</span><span class="value">${esc(value)}</span></div>`;
     }).filter(Boolean).join('');
-    return entries?`<section class="section"><h2>${esc(g.title)}</h2><div class="items">${entries}</div></section>`:'';
+    return entries?`<section class="section ${g.title==='বৈবাহিক অবস্থা, সন্তান ও প্রত্যাশা'?'expectations-section':''}"><h2>${esc(g.title)}</h2><div class="items">${entries}</div></section>`:'';
   }).join('');
   popup.document.open();
   popup.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(record.biodata_code||'বায়োডাটা')} - A4</title>
@@ -1925,6 +1925,7 @@ async function printAdminBiodata(id) {
   .brand{text-align:center;border-bottom:1px solid var(--line);padding-bottom:3mm;margin-bottom:3mm}.brand .small{font-size:8pt;color:var(--gold);font-weight:700}.brand h1{font-size:18pt;line-height:1.2;margin:1mm 0;color:var(--green);font-weight:800}.brand .slogan{font-size:8pt;color:var(--muted)}
   .identity{display:flex;align-items:center;justify-content:space-between;gap:6mm;background:var(--soft);border:1px solid #d8e9e0;border-radius:8px;padding:2mm 3mm;margin-bottom:3mm}.identity .name{font-size:12pt;font-weight:800}.identity .type{font-size:8pt;color:var(--green);font-weight:700}.code{text-align:right;font-size:7pt;color:var(--muted)}.code strong{display:block;color:var(--green);font-size:10pt}
   .sections{display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm;align-items:start}.section{border:1px solid var(--line);border-radius:6px;overflow:hidden;break-inside:avoid}.section h2{font-size:8pt;margin:0;padding:1.35mm 2mm;background:#087b59;color:#fff;font-weight:800;border-bottom:1px solid #087b59}.items{padding:1.2mm 2mm;display:grid;grid-template-columns:1fr 1fr;gap:1mm 2mm}.item{min-width:0;font-size:6.6pt;display:flex;gap:1mm;align-items:flex-start;border-bottom:1px dotted #e8eeee;padding-bottom:.4mm}.item.wide{grid-column:1/-1}.label{color:var(--muted);white-space:nowrap;font-weight:500}.value{color:#203d4a;font-weight:600;overflow-wrap:anywhere}
+  .expectations-section .items{grid-template-columns:1fr}.expectations-section .item{display:block}.expectations-section .label,.expectations-section .value{display:block;text-align:left;white-space:normal}.expectations-section .value{margin-top:.4mm}
   .footer{margin-top:2.5mm;border-top:1px solid var(--line);padding-top:1.5mm;display:flex;justify-content:space-between;gap:4mm;font-size:6.3pt;color:var(--muted)}.footer strong{color:var(--green)}
   @page{size:A4 portrait;margin:0}@media print{body{background:#fff}.toolbar{display:none!important}.sheet{margin:0;width:210mm;height:297mm;box-shadow:none;overflow:hidden}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
