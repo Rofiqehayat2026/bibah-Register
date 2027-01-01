@@ -505,7 +505,8 @@ body.dashboard-initializing::before{content:"প্রশাসনিক পর�
       <button type="button" id="featureAudit" class="admin-feature-card role-audit" title="অডিট লগ" aria-label="অডিট লগ" onclick="document.getElementById('tabAudit')?.click()"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span class="admin-feature-label">অডিট লগ</span></button>
       <button type="button" class="admin-feature-card role-admin" title="নিরাপত্তা ও লগইন ইতিহাস" aria-label="নিরাপত্তা ও লগইন ইতিহাস" onclick="document.getElementById('tabSecurityHistory')?.click()"><i class="fas fa-shield-alt" aria-hidden="true"></i><span class="admin-feature-label">নিরাপত্তা ইতিহাস</span></button>
       <button type="button" class="admin-feature-card role-admin" title="প্রোফাইল ভেরিফিকেশন" aria-label="প্রোফাইল ভেরিফিকেশন" onclick="document.querySelector('[data-tab=admin-verify]')?.click()"><i class="fas fa-user-check" aria-hidden="true"></i><span class="admin-feature-label">প্রোফাইল ভেরিফিকেশন</span></button>
-      <button type="button" class="admin-feature-card role-admin" title="সদস্যদের সাপোর্ট টিকিট" aria-label="সদস্যদের সাপোর্ট টিকিট" onclick="document.querySelector('[data-tab=admin-support]')?.click()"><i class="fas fa-ticket" aria-hidden="true"></i><span class="admin-feature-label">সাপোর্ট টিকিট</span></button>
+      <button type="button" id="adminSupportFeature" class="admin-feature-card role-admin" title="সদস্যদের সাপোর্ট টিকিট" aria-label="সদস্যদের সাপোর্ট টিকিট" onclick="document.querySelector('[data-tab=admin-support]')?.click()"><i class="fas fa-ticket" aria-hidden="true"></i><span class="admin-feature-label">সাপোর্ট টিকিট</span></button>
+      <button type="button" id="adminNotificationFeature" class="admin-feature-card role-admin" title="সদস্যকে নোটিফিকেশন পাঠান" aria-label="সদস্যকে নোটিফিকেশন পাঠান" onclick="document.querySelector('[data-tab=admin-notifications]')?.click()"><i class="fas fa-bell" aria-hidden="true"></i><span class="admin-feature-label">নোটিফিকেশন পাঠান</span></button>
       <button type="button" id="smartAdminFeature" class="admin-feature-card role-admin" title="স্মার্ট প্রশাসনিক বিশ্লেষণ" aria-label="স্মার্ট প্রশাসনিক বিশ্লেষণ" onclick="openSmartAdminDashboard()"><i class="fas fa-chart-line" aria-hidden="true"></i><span class="admin-feature-label">স্মার্ট বিশ্লেষণ</span></button>
     </div>
   </section>
@@ -1417,7 +1418,7 @@ const PERMISSION_CODES = [
 'access_requests.approve','access_requests.extend','access_requests.reject','access_requests.view',
 'admins.manage','admins.permissions.manage','audit_logs.view',
 'biodata.delete','biodata.update','biodata.verify','biodata.view_all',
-'dashboard.view','notifications.send','notifications.view',
+'dashboard.view','notifications.send','notifications.view','support.manage','support.view',
 'payments.approve','payments.manage','payments.view','settings.manage','users.manage','users.view'
 ];
 
@@ -1472,6 +1473,10 @@ function applyRoleUI() {
   document.getElementById('tabSuperAdmin').classList.toggle('hidden', currentRole !== 'super_admin');
   document.getElementById('tabSiteContent').classList.toggle('hidden', currentRole !== 'super_admin');
   document.getElementById('tabAudit').classList.toggle('hidden', !can('audit_logs.view'));
+  document.querySelector('[data-tab="admin-support"]')?.classList.toggle('hidden', !(can('support.view')||can('support.manage')));
+  document.querySelector('[data-tab="admin-notifications"]')?.classList.toggle('hidden', !can('notifications.send'));
+  document.getElementById('adminSupportFeature')?.classList.toggle('hidden', !(can('support.view')||can('support.manage')));
+  document.getElementById('adminNotificationFeature')?.classList.toggle('hidden', !can('notifications.send'));
   // Launcher visibility mirrors the actual tab permissions; never expose dead-end icons.
   document.getElementById('featureAdminRequests')?.classList.toggle('hidden', !(can('access_requests.view') || can('access_requests.approve') || can('access_requests.extend')));
   document.getElementById('featureAdminBiodata')?.classList.toggle('hidden', !can('biodata.verify'));
@@ -1784,7 +1789,8 @@ const PERMISSION_GROUP_NAMES = {
   audit_logs: 'অডিট লগ',
   members: 'সদস্য পরিচালনা',
   admins: 'অ্যাডমিন পরিচালনা',
-  settings: 'সিস্টেম সেটিংস'
+  settings: 'সিস্টেম সেটিংস',
+  support: 'সদস্য সহায়তা ও অভিযোগ'
 };
 function permissionGroupName(code) {
   const prefix = String(code||'').split('.')[0];
@@ -2066,7 +2072,8 @@ async function loadAuditLogs() {
   ];
   const adminItems=[
     ['admin-verify','fa-user-check','প্রোফাইল ভেরিফিকেশন','admin'],
-    ['admin-support','fa-ticket','সাপোর্ট টিকিট','admin']
+    ['admin-support','fa-ticket','সাপোর্ট টিকিট','admin'],
+    ['admin-notifications','fa-bell','সদস্যকে নোটিফিকেশন','admin']
   ];
   [...memberItems,...adminItems].forEach(([id,ico,label,role])=>{
     if(document.querySelector('[data-tab="'+id+'"]'))return;
@@ -2080,7 +2087,8 @@ async function loadAuditLogs() {
     ['member-privacy','<div class="section-title"><i class="fas fa-user-lock"></i> আমার প্রাইভেসি নিয়ন্ত্রণ</div><p class="text-muted">প্রাথমিক প্রোফাইলে কোন তথ্য দেখানো হবে এবং বিস্তারিত দেখার অনুরোধ গ্রহণ করবেন কি না নিয়ন্ত্রণ করুন।</p><div id="privacySettingsBox">লোড হচ্ছে...</div>'],
     ['member-support','<div class="section-title"><i class="fas fa-headset"></i> সহায়তা ও অভিযোগ</div><div class="card"><div class="form-group"><label>বিষয়</label><input id="ticketSubject" maxlength="160" placeholder="সমস্যার সংক্ষিপ্ত শিরোনাম"></div><div class="form-group"><label>বিস্তারিত</label><textarea id="ticketMessage" rows="4" maxlength="5000" placeholder="সমস্যাটি বিস্তারিত লিখুন (কমপক্ষে ১০ অক্ষর)"></textarea></div><button class="btn" onclick="submitSupportTicket()">টিকিট জমা দিন</button></div><div class="section-title">আমার টিকিট</div><div id="mySupportTickets">লোড হচ্ছে...</div>'],
     ['admin-verify','<div class="section-title"><i class="fas fa-user-check"></i> প্রোফাইল ভেরিফিকেশন</div><p class="text-muted">যাচাইকৃত তথ্যের ভিত্তিতে ভেরিফিকেশন স্ট্যাটাস দিন।</p><button class="btn btn-secondary mb-2" onclick="loadVerificationQueue()">রিফ্রেশ</button><div id="verificationQueue">লোড হচ্ছে...</div>'],
-    ['admin-support','<div class="section-title"><i class="fas fa-ticket"></i> সদস্যদের সাপোর্ট টিকিট</div><button class="btn btn-secondary mb-2" onclick="loadAdminSupportTickets()">রিফ্রেশ</button><div id="adminSupportTickets">লোড হচ্ছে...</div>']
+    ['admin-support','<div class="section-title"><i class="fas fa-ticket"></i> সদস্যদের সাপোর্ট টিকিট</div><button class="btn btn-secondary mb-2" onclick="loadAdminSupportTickets()">রিফ্রেশ</button><div id="adminSupportTickets">লোড হচ্ছে...</div>'],
+    ['admin-notifications','<div class="section-title"><i class="fas fa-bell"></i> সদস্যকে নোটিফিকেশন পাঠান</div><div class="card"><div class="form-group"><label for="notifyMemberSearch">সদস্য খুঁজুন (নাম / মোবাইল / সদস্য আইডি)</label><div class="grid-2"><input id="notifyMemberSearch" maxlength="120" placeholder="নাম, মোবাইল বা M000001"><button class="btn" type="button" onclick="searchNotificationMembers()">সদস্য খুঁজুন</button></div></div><div id="notifyMemberResults">সদস্য নির্বাচন করুন।</div><div id="notifyCompose" class="hidden"><div class="alert alert-info" id="notifySelectedMember"></div><input type="hidden" id="notifySelectedUserId"><div class="form-group"><label for="notifyTitle">নোটিফিকেশনের বিষয়</label><input id="notifyTitle" maxlength="160" placeholder="বিষয় লিখুন"></div><div class="form-group"><label for="notifyMessage">বার্তা</label><textarea id="notifyMessage" rows="4" maxlength="3000" placeholder="সদস্যকে যে বার্তা পাঠাতে চান"></textarea></div><button class="btn" type="button" onclick="sendMemberNotification()">নোটিফিকেশন পাঠান</button></div></div>']
   ];
   panels.forEach(([id,html])=>{
     if(document.getElementById('panel-'+id))return;
@@ -2100,6 +2108,7 @@ async function loadAuditLogs() {
       if(btn.dataset.tab==='member-support')loadMySupportTickets();
       if(btn.dataset.tab==='admin-verify')loadVerificationQueue();
       if(btn.dataset.tab==='admin-support')loadAdminSupportTickets();
+      if(btn.dataset.tab==='admin-notifications')resetAdminNotificationComposer();
     });
   });
   window.__compareBiodata=window.__compareBiodata||[];window.__smartMatchCache=window.__smartMatchCache||{};
@@ -2161,6 +2170,7 @@ async function loadMySupportTickets(){
 }
 
 async function loadAdminSupportTickets(){
+ if(typeof can==='function'&&!can('support.view')&&!can('support.manage')){const el=document.getElementById('adminSupportTickets');if(el)el.innerHTML='<div class="alert alert-error">এই ফিচার ব্যবহারের অনুমতি নেই।</div>';return;}
  const el=document.getElementById('adminSupportTickets');if(!el||!currentSession?.user)return;el.innerHTML='লোড হচ্ছে...';
  const {data,error}=await sb.from('support_tickets').select('*').order('created_at',{ascending:false}).limit(100);
  if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
@@ -2170,9 +2180,47 @@ async function loadAdminSupportTickets(){
 }
 
 async function replySupportTicket(id){
+ if(typeof can==='function'&&!can('support.manage'))return RH.toast('সাপোর্ট টিকিট পরিচালনার অনুমতি নেই।',false);
  const status=document.getElementById('status_'+id).value,admin_reply=document.getElementById('reply_'+id).value.trim();
  const {error}=await sb.from('support_tickets').update({status,admin_reply,updated_at:new Date().toISOString(),resolved_at:['resolved','closed'].includes(status)?new Date().toISOString():null}).eq('id',id);
  if(error)return RH.toast('আপডেট হয়নি: '+error.message,false);RH.toast('টিকিট আপডেট হয়েছে।');loadAdminSupportTickets();
+}
+
+function resetAdminNotificationComposer(){
+ const box=document.getElementById('notifyCompose');if(box)box.classList.add('hidden');
+ const results=document.getElementById('notifyMemberResults');if(results)results.textContent='সদস্য নির্বাচন করুন।';
+ const search=document.getElementById('notifyMemberSearch');if(search)search.value='';
+ const title=document.getElementById('notifyTitle');if(title)title.value='';
+ const message=document.getElementById('notifyMessage');if(message)message.value='';
+ const uid=document.getElementById('notifySelectedUserId');if(uid)uid.value='';
+}
+async function searchNotificationMembers(){
+ if(!can('notifications.send'))return RH.toast('নোটিফিকেশন পাঠানোর অনুমতি নেই।',false);
+ const q=document.getElementById('notifyMemberSearch')?.value.trim(),el=document.getElementById('notifyMemberResults');
+ if(!q||q.length<2)return RH.toast('কমপক্ষে ২ অক্ষরের নাম, মোবাইল বা সদস্য আইডি দিন।',false);
+ el.textContent='সদস্য খোঁজা হচ্ছে...';
+ const {data,error}=await sb.rpc('admin_search_members_for_notification',{p_query:q});
+ if(error){el.innerHTML='<div class="alert alert-error">'+featureEscape(error.message)+'</div>';return;}
+ if(!data?.length){el.innerHTML='<div class="alert alert-info">কোনো সদস্য পাওয়া যায়নি।</div>';return;}
+ el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য</th><th>মোবাইল</th><th>সদস্য আইডি</th><th>নির্বাচন</th></tr></thead><tbody>'+data.map((u,i)=>'<tr><td>'+featureEscape(u.full_name||'—')+'</td><td>'+featureEscape(u.phone||'—')+'</td><td>'+featureEscape(u.biodata_code||'—')+'</td><td><button class="btn btn-small" type="button" data-notify-user="'+featureEscape(u.user_id)+'" data-notify-name="'+featureEscape(u.full_name||'সদস্য')+'" data-notify-code="'+featureEscape(u.biodata_code||'')+'">নির্বাচন</button></td></tr>').join('')+'</tbody></table></div>';
+ el.querySelectorAll('[data-notify-user]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.getElementById('notifySelectedUserId').value=btn.dataset.notifyUser;
+  document.getElementById('notifySelectedMember').textContent='নির্বাচিত সদস্য: '+btn.dataset.notifyName+' · '+(btn.dataset.notifyCode||'আইডি নেই');
+  document.getElementById('notifyCompose').classList.remove('hidden');
+ }));
+}
+async function sendMemberNotification(){
+ if(!can('notifications.send'))return RH.toast('নোটিফিকেশন পাঠানোর অনুমতি নেই।',false);
+ const userId=document.getElementById('notifySelectedUserId')?.value,title=document.getElementById('notifyTitle')?.value.trim(),message=document.getElementById('notifyMessage')?.value.trim();
+ if(!userId||!title||title.length<2||!message||message.length<2)return RH.toast('সদস্য, বিষয় ও বার্তা পূরণ করুন।',false);
+ const btn=document.querySelector('#panel-admin-notifications button[onclick="sendMemberNotification()"]');if(btn)btn.disabled=true;
+ try{
+  const {data,error}=await sb.rpc('admin_send_member_notification',{p_user_id:userId,p_title:title,p_message:message});
+  if(error)throw error;
+  RH.toast('সদস্যের কাছে নোটিফিকেশন পাঠানো হয়েছে।');
+  document.getElementById('notifyTitle').value='';document.getElementById('notifyMessage').value='';
+ }catch(e){RH.toast('নোটিফিকেশন পাঠানো যায়নি: '+featureEscape(e.message||e),false);}
+ finally{if(btn)btn.disabled=false;}
 }
 
 async function loadVerificationQueue(){
