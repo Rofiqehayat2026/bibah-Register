@@ -433,6 +433,15 @@ body.admin-page .btn:hover{transform:translateY(-2px);box-shadow:0 7px 14px rgba
 /* Prevent the member-style default markup from flashing before admin role verification. */
 body.dashboard-initializing .container{visibility:hidden}
 body.dashboard-initializing::before{content:"প্রশাসনিক পরিচয় যাচাই হচ্ছে...";position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#f4f7f2,#edf3ef);color:#176b4b;font:700 1rem 'Hind Siliguri','Noto Sans Bengali',sans-serif}
+
+/* বায়োডাটা যাচাই অংশের নির্দিষ্ট লেখাগুলোর লাইন-হাইট ১.০ */
+#panel-admin-biodata > .admin-return-dashboard,
+#panel-admin-biodata > .section-title,
+#panel-admin-biodata > .alert-info,
+#panel-admin-biodata .card h3,
+#panel-admin-biodata .card .muted-small,
+#panel-admin-biodata #adminMemberSearchInput,
+#panel-admin-biodata #adminMemberSearchInput::placeholder{line-height:1.0}
 </style>
 </head>
 <body class="admin-page dashboard-initializing">
