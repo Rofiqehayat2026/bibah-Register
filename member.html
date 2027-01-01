@@ -1373,6 +1373,20 @@ function printAdminBiodata(id) {
   ];
   const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const show = v => Array.isArray(v) ? v.filter(Boolean).join(', ') : typeof v==='boolean' ? (v?'হ্যাঁ':'না') : String(v??'').trim();
+  // Age is calculated for the print copy when it was not stored in form_data.
+  if (!show(d.ageField) && (d.dob || record.dob)) {
+    const raw = String(d.dob || record.dob).trim();
+    let birth = null;
+    const parts = raw.split(/[\\/.-]/).map(Number);
+    if (parts.length === 3 && parts[2] > 31) birth = new Date(parts[2], parts[1]-1, parts[0]);
+    else if (parts.length === 3 && parts[0] > 31) birth = new Date(parts[0], parts[1]-1, parts[2]);
+    if (birth && !Number.isNaN(birth.getTime())) {
+      const today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;
+      if (age >= 0 && age < 120) d.ageField = age + ' বছর';
+    }
+  }
   const used = new Set(groups.flatMap(g=>g.keys));
   const extraKeys = Object.keys(d).filter(k=>!used.has(k) && show(d[k])!=='');
   if(extraKeys.length) groups.push({title:'অন্যান্য তথ্য',keys:extraKeys});
@@ -1407,7 +1421,7 @@ function printAdminBiodata(id) {
   .topline{height:4px;background:linear-gradient(90deg,var(--green),#7cae91,var(--gold));margin:-8mm -9mm 5mm}
   .brand{text-align:center;border-bottom:1px solid var(--line);padding-bottom:3mm;margin-bottom:3mm}.brand .small{font-size:8pt;color:var(--gold);font-weight:700}.brand h1{font-size:18pt;line-height:1.2;margin:1mm 0;color:var(--green);font-weight:800}.brand .slogan{font-size:8pt;color:var(--muted)}
   .identity{display:flex;align-items:center;justify-content:space-between;gap:6mm;background:var(--soft);border:1px solid #d8e9e0;border-radius:8px;padding:2mm 3mm;margin-bottom:3mm}.identity .name{font-size:12pt;font-weight:800}.identity .type{font-size:8pt;color:var(--green);font-weight:700}.code{text-align:right;font-size:7pt;color:var(--muted)}.code strong{display:block;color:var(--green);font-size:10pt}
-  .sections{display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm;align-items:start}.section{border:1px solid var(--line);border-radius:6px;overflow:hidden;break-inside:avoid}.section h2{font-size:8pt;margin:0;padding:1.2mm 2mm;background:#edf5f1;color:var(--green);font-weight:800;border-bottom:1px solid var(--line)}.items{padding:1.2mm 2mm;display:grid;grid-template-columns:1fr 1fr;gap:1mm 2mm}.item{min-width:0;font-size:6.6pt;display:flex;gap:1mm;align-items:flex-start;border-bottom:1px dotted #e8eeee;padding-bottom:.4mm}.item.wide{grid-column:1/-1}.label{color:var(--muted);white-space:nowrap;font-weight:500}.value{color:#203d4a;font-weight:600;overflow-wrap:anywhere}
+  .sections{display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm;align-items:start}.section{border:1px solid var(--line);border-radius:6px;overflow:hidden;break-inside:avoid}.section h2{font-size:8pt;margin:0;padding:1.35mm 2mm;background:#087b59;color:#fff;font-weight:800;border-bottom:1px solid #087b59}.items{padding:1.2mm 2mm;display:grid;grid-template-columns:1fr 1fr;gap:1mm 2mm}.item{min-width:0;font-size:6.6pt;display:flex;gap:1mm;align-items:flex-start;border-bottom:1px dotted #e8eeee;padding-bottom:.4mm}.item.wide{grid-column:1/-1}.label{color:var(--muted);white-space:nowrap;font-weight:500}.value{color:#203d4a;font-weight:600;overflow-wrap:anywhere}
   .footer{margin-top:2.5mm;border-top:1px solid var(--line);padding-top:1.5mm;display:flex;justify-content:space-between;gap:4mm;font-size:6.3pt;color:var(--muted)}.footer strong{color:var(--green)}
   @page{size:A4 portrait;margin:0}@media print{body{background:#fff}.toolbar{display:none!important}.sheet{margin:0;width:210mm;height:297mm;box-shadow:none;overflow:hidden}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   
