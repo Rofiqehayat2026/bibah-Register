@@ -1831,8 +1831,10 @@ async function loadAuditLogs() {
   window.__compareBiodata=window.__compareBiodata||[];window.__smartMatchCache=window.__smartMatchCache||{};
   function renderMemberSidebarProfile(){
     if(!document.body.classList.contains('member-page'))return;
-    const sidebar=document.getElementById('dashboardSidebar'),brand=sidebar?.querySelector('.sidebar-brand');
-    if(!sidebar||!brand)return;
+    const sidebar=document.getElementById('dashboardSidebar');
+    if(!sidebar)return;
+    const brand=sidebar.querySelector('.sidebar-brand')||sidebar.firstElementChild;
+    if(!brand)return;
     const existing=sidebar.querySelector('.member-sidebar-profile');
     const name=currentProfile?.full_name||currentSession?.user?.user_metadata?.full_name||'সদস্য';
     const phone=currentProfile?.phone||currentSession?.user?.phone||'মোবাইল নম্বর পাওয়া যায়নি';
@@ -1845,6 +1847,12 @@ async function loadAuditLogs() {
     }).catch(()=>{const code=sidebar.querySelector('#memberSidebarCode');if(code)code.textContent='আইডি পাওয়া যায়নি';});
   }
   window.renderMemberSidebarProfile=renderMemberSidebarProfile;
+  // Auth state may resolve before or after this script. Watch for member role activation
+  // and render again once the sidebar and profile data are available.
+  const memberProfileObserver=new MutationObserver(()=>{
+    if(document.body.classList.contains('member-page'))renderMemberSidebarProfile();
+  });
+  memberProfileObserver.observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
   renderMemberSidebarProfile();
   window.addEventListener('load',()=>{
     if(document.body.classList.contains('member-page')){renderMemberSidebarProfile();showAccessExpiryReminders().catch(console.warn);
