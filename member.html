@@ -209,7 +209,7 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
 }
 @media(prefers-reduced-motion:no-preference){.card,.candidate-card,.btn{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}}
 
-</style>
+.member-own-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:13px 15px;background:#fff;border:1px solid #e3e9df;border-radius:12px}.member-own-sheet{background:#fff;border:1px solid #dce7df;border-radius:13px;padding:clamp(12px,2vw,22px)}.member-own-sheet>header{text-align:center;border-bottom:2px solid #c49a45;padding-bottom:12px;margin-bottom:14px}.member-own-sheet>header h2{font-size:1rem;color:#9a772f;margin:0}.member-own-sheet>header h1{font-size:1.35rem;color:#176b4b;margin:4px 0}.member-own-sheet>header p{margin:0;color:#687e72}.member-own-section{margin:0 0 14px;break-inside:avoid}.member-own-section h2{background:#176b4b;color:#fff;padding:8px 11px;font-size:1rem;margin:0}.member-own-section table{width:100%;border-collapse:collapse;table-layout:fixed}.member-own-section th,.member-own-section td{border:1px solid #cbd8ce;padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.member-own-section th{width:22%;background:#f2f6f1;color:#355b46}.member-own-section td{width:28%}@media(max-width:600px){.member-own-sheet{padding:9px}.member-own-section th,.member-own-section td{padding:6px;font-size:.82rem}.member-own-toolbar{align-items:flex-start}.member-own-toolbar .btn{width:100%}}@media print{.member-own-toolbar{display:none}}\n</style>
 </head>
 <body class="member-page">
 <div class="container">
@@ -242,6 +242,7 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
   <div class="tabs" id="dashboardSidebar">
     <div class="sidebar-brand"><span class="brand-icon"><i class="fas fa-mosque"></i></span><div><strong>জান্নাতের পথে</strong><small>সদস্য সেবা ও ব্যবস্থাপনা</small></div></div>
     <button class="tab-btn active role-member" data-tab="home"><i class="fas fa-home"></i> হোম</button>
+    <button class="tab-btn role-member" data-tab="my-biodata"><i class="fas fa-file-alt"></i> আমার বায়োডাটা</button>
     <button class="tab-btn role-member" data-tab="browse"><i class="fas fa-users"></i> প্রার্থী খুঁজুন</button>
     <button class="tab-btn role-member" data-tab="requests"><i class="fas fa-paper-plane"></i> আমার অনুরোধ</button>
     <button class="tab-btn role-member" data-tab="approved"><i class="fas fa-eye"></i> অনুমোদিত বায়োডাটা</button>
@@ -257,6 +258,12 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
     <div id="biodataStatusCard" class="card">লোড হচ্ছে...</div>
     <div class="section-title"><i class="fas fa-bell"></i> নোটিফিকেশন</div>
     <div id="notificationsList">লোড হচ্ছে...</div>
+  </div>
+
+  <div class="tab-panel" id="panel-my-biodata">
+    <div class="section-title"><i class="fas fa-file-alt"></i> আমার পূরণকৃত বায়োডাটা</div>
+    <div class="alert alert-info">আপনার নিজের জমা দেওয়া সম্পূর্ণ তথ্য এখানে এক পৃষ্ঠায় দেখা যাবে। এই তথ্য শুধু আপনার লগইন করা অ্যাকাউন্টেই দৃশ্যমান।</div>
+    <div id="memberOwnBiodataContent">বায়োডাটা লোড হচ্ছে...</div>
   </div>
 
   <div class="tab-panel" id="panel-browse">
@@ -575,6 +582,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
     closeDashboardSidebar();
 
+    if (btn.dataset.tab === 'my-biodata') await loadMemberOwnBiodata();
     if (btn.dataset.tab === 'browse') await loadBrowse();
     if (btn.dataset.tab === 'requests') await loadMyRequests();
     if (btn.dataset.tab === 'approved') await loadApproved();
@@ -658,6 +666,75 @@ async function changeMemberPassword(){
     RH.toast('আপনার পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে। নিরাপত্তা কার্যক্রমে নোটিফিকেশন যোগ হয়েছে।');
   }catch(e){console.error('Member password update:',e);RH.toast(e.message||'পাসওয়ার্ড পরিবর্তন করা যায়নি।',false);}
   finally{btn.disabled=false;btn.innerHTML='<i class="fas fa-lock"></i> পাসওয়ার্ড পরিবর্তন করুন';}
+}
+
+let memberOwnBiodataRecord = null;
+const memberOwnBiodataLabels = {
+  applicantType:'সদস্যের ধরন',fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',ageField:'বয়স',nid:'জাতীয় পরিচয়পত্র',mobile:'মোবাইল',whatsapp:'WhatsApp',alternatePhone:'বিকল্প মোবাইল',
+  currentVillage:'বর্তমান গ্রাম / বাড়ি / রোড',currentPostOffice:'বর্তমান ডাকঘর',currentUnion:'বর্তমান ইউনিয়ন / পৌরসভা',currentWard:'বর্তমান ওয়ার্ড',currentThana:'বর্তমান থানা / উপজেলা',currentDistrict:'বর্তমান জেলা',currentDivision:'বর্তমান বিভাগ',
+  permanentVillage:'স্থায়ী গ্রাম / বাড়ি / রোড',permanentPostOffice:'স্থায়ী ডাকঘর',permanentUnion:'স্থায়ী ইউনিয়ন / পৌরসভা',permanentWard:'স্থায়ী ওয়ার্ড',permanentThana:'স্থায়ী থানা / উপজেলা',permanentDistrict:'স্থায়ী জেলা',permanentDivision:'স্থায়ী বিভাগ',
+  guardianName:'অভিভাবকের নাম',guardianRelation:'সম্পর্ক',guardianPhone:'অভিভাবকের মোবাইল',height:'উচ্চতা',weight:'ওজন',complexion:'গায়ের রং',physicalProblem:'দীর্ঘস্থায়ী অসুস্থতা / শারীরিক সমস্যা',physicalProblemDetail:'শারীরিক সমস্যার বিবরণ',
+  fatherName:'পিতার নাম',fatherJob:'পিতার পেশা',motherName:'মাতার নাম',motherJob:'মাতার পেশা',brothers:'ভাই',brotherProfession:'ভাইদের পেশা',sisters:'বোন',sisterProfession:'বোনদের পেশা',siblingPosition:'ভাই/বোনদের মধ্যে অবস্থান',
+  salah:'৫ ওয়াক্ত সালাত',parda:'পর্দা / দাড়ি',pardaDetail:'পর্দা / দাড়ির বিবরণ',mahram:'মাহরাম',avoidHaram:'হারাম বর্জন',ownDeeniDetail:'নিজের দ্বীনি অবস্থা',mazhab:'ফিকহ অনুসরণ',fiqhDetail:'ফিকহ অনুসরণের বিবরণ',
+  educationType:'শিক্ষার ধরন',educationQualifications:'শিক্ষাগত যোগ্যতা',educationDetail:'অতিরিক্ত শিক্ষাগত বিবরণ',economicStatus:'অর্থনৈতিক অবস্থা',monthlyIncome:'মাসিক আয় (টাকা)',incomeSource:'আয়ের উৎস',
+  groomMaritalStatus:'পাত্রের বৈবাহিক অবস্থা',brideMaritalStatus:'পাত্রীর বৈবাহিক অবস্থা',childrenBoys:'ছেলের সংখ্যা',childrenGirls:'মেয়ের সংখ্যা',prefAge:'প্রত্যাশিত বয়স',prefHeight:'প্রত্যাশিত উচ্চতা',prefArea:'প্রত্যাশিত এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদা',
+  skills:'দক্ষতা',learning:'শেখার আগ্রহ',telegram:'টেলিগ্রাম নম্বর',prefAgeTo:'সর্বোচ্চ প্রত্যাশিত বয়স',prefAgeFrom:'সর্বনিম্ন প্রত্যাশিত বয়স',avoidShirk:'শিরক থেকে বেঁচে থাকা',prefFamily:'প্রত্যাশিত পরিবার',sistersJob:'বোনদের পেশা',brothersJob:'ভাইদের পেশা',familyDeeni:'পারিবারিক দ্বীনি পরিবেশ',hasChildren:'সন্তান আছে কি না',prefEconomic:'প্রত্যাশিত অর্থনৈতিক অবস্থা',prefHeightTo:'সর্বোচ্চ প্রত্যাশিত উচ্চতা',prefHeightFrom:'সর্বনিম্ন প্রত্যাশিত উচ্চতা',prefComplexion:'প্রত্যাশিত গায়ের রং',prefMaritalForBride:'পাত্রীর বৈবাহিক অবস্থা সম্পর্কে পছন্দ',prefMaritalForGroom:'পাত্রের বৈবাহিক অবস্থা সম্পর্কে পছন্দ',prefEducationTo:'প্রত্যাশিত সর্বোচ্চ শিক্ষা',prefEducationFrom:'প্রত্যাশিত সর্বনিম্ন শিক্ষা',consentTruth:'তথ্যের সত্যতা সম্পর্কে অঙ্গীকার',consentCancel:'ভুল তথ্যের দায় স্বীকার',consentStorage:'তথ্য সংরক্ষণে সম্মতি'
+};
+const memberOwnBiodataGroups = [
+  {title:'ব্যক্তিগত পরিচিতি ও যোগাযোগ',keys:['dob','ageField','nid','mobile','whatsapp','alternatePhone']},
+  {title:'বর্তমান ঠিকানা',keys:['currentVillage','currentPostOffice','currentUnion','currentWard','currentThana','currentDistrict','currentDivision']},
+  {title:'স্থায়ী ঠিকানা',keys:['permanentVillage','permanentPostOffice','permanentUnion','permanentWard','permanentThana','permanentDistrict','permanentDivision']},
+  {title:'অভিভাবক ও শারীরিক তথ্য',keys:['guardianName','guardianRelation','guardianPhone','height','weight','complexion','physicalProblem','physicalProblemDetail']},
+  {title:'পারিবারিক তথ্য',keys:['fatherName','fatherJob','motherName','motherJob','brothers','brotherProfession','sisters','sisterProfession','siblingPosition']},
+  {title:'দ্বীনি অবস্থা',keys:['salah','parda','pardaDetail','mahram','avoidHaram','ownDeeniDetail','mazhab','fiqhDetail']},
+  {title:'শিক্ষা ও অর্থনৈতিক তথ্য',keys:['educationType','educationQualifications','educationDetail','economicStatus','monthlyIncome','incomeSource']},
+  {title:'বৈবাহিক অবস্থা, সন্তান ও প্রত্যাশা',keys:['groomMaritalStatus','brideMaritalStatus','childrenBoys','childrenGirls','prefAge','prefHeight','prefArea','prefEducation','extraRequirements']}
+];
+function memberOwnValue(v){return Array.isArray(v)?v.filter(Boolean).join(', '):typeof v==='boolean'?(v?'হ্যাঁ':'না'):typeof v==='object'&&v!==null?JSON.stringify(v):String(v??'').trim();}
+function memberOwnEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function memberOwnBiodataSections(record){
+  const d=record.form_data&&typeof record.form_data==='object'?{...record.form_data}:{};
+  const used=new Set(memberOwnBiodataGroups.flatMap(g=>g.keys));
+  const extra=Object.keys(d).filter(k=>!used.has(k)&&memberOwnValue(d[k])!=='');
+  const groups=memberOwnBiodataGroups.concat(extra.length?[{title:'অন্যান্য তথ্য',keys:extra}]:[]);
+  const typeMap={male:'পাত্র',female:'পাত্রী',boy_khunsha:'ছেলে খুনসা',girl_khunsha:'মেয়ে খুনসা'};
+  return groups.map(g=>{
+    const rows=g.keys.map(k=>{
+      let v=d[k];
+      if(k==='dob')v=v||record.date_of_birth||record.dob;
+      if(k==='fullName')v=v||record.full_name;
+      if(k==='applicantType')v=v||record.applicant_type;
+      if(k==='currentDistrict')v=v||record.current_district;
+      if(k==='currentDivision')v=v||record.current_division;
+      if(k==='permanentDistrict')v=v||record.permanent_district;
+      if(k==='permanentDivision')v=v||record.permanent_division;
+      if(k==='groomMaritalStatus'||k==='brideMaritalStatus')v=v||record.marital_status;
+      if(k==='applicantType'&&v)v=typeMap[v]||v;
+      const val=memberOwnValue(v);if(!val)return '';
+      const wide=val.length>65||['ownDeeniDetail','educationDetail','incomeSource','physicalProblemDetail','extraRequirements'].includes(k);
+      return '<tr><th>'+memberOwnEscape(memberOwnBiodataLabels[k]||k)+'</th><td'+(wide?' colspan="3"':'')+'>'+memberOwnEscape(val)+'</td></tr>';
+    }).filter(Boolean).join('');
+    return rows?'<section class="member-own-section"><h2>'+memberOwnEscape(g.title)+'</h2><table><tbody>'+rows+'</tbody></table></section>':'';
+  }).join('');
+}
+async function loadMemberOwnBiodata(){
+  const el=document.getElementById('memberOwnBiodataContent');
+  if(!el||!currentSession?.user?.id)return;
+  el.innerHTML='আপনার বায়োডাটা লোড হচ্ছে...';
+  const {data,error}=await sb.from('biodata_records').select('*').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  if(error){el.innerHTML='<div class="alert alert-error">বায়োডাটা লোড করা যায়নি: '+memberOwnEscape(error.message)+'</div>';return;}
+  if(!data){memberOwnBiodataRecord=null;el.innerHTML='<div class="alert alert-info">আপনার কোনো বায়োডাটা পাওয়া যায়নি। প্রথমে বায়োডাটা ফরম পূরণ করে জমা দিন।</div><a class="btn" href="biodata-form.html">বায়োডাটা পূরণ করুন</a>';return;}
+  memberOwnBiodataRecord=data;
+  const status={pending:'যাচাইয়ের অপেক্ষায়',approved:'অনুমোদিত',rejected:'বাতিল',revision_requested:'সংশোধন প্রয়োজন',suspended:'স্থগিত'}[data.status]||data.status||'—';
+  el.innerHTML='<div class="member-own-toolbar"><div><strong>বায়োডাটা আইডি: '+memberOwnEscape(data.biodata_code||'—')+'</strong><div class="text-muted">অবস্থা: '+memberOwnEscape(status)+'</div></div><button class="btn" type="button" onclick="printMemberOwnBiodata()"><i class="fas fa-file-pdf"></i> A4 প্রিভিউ / প্রিন্ট</button></div><div class="member-own-sheet"><header><h2>জান্নাতের পথে সাথীর সন্ধানে</h2><h1>সদস্যের পূরণকৃত বায়োডাটা</h1><p>'+memberOwnEscape(data.full_name||data.form_data?.fullName||'')+' · '+memberOwnEscape(data.biodata_code||'')+'</p></header>'+memberOwnBiodataSections(data)+'</div>';
+}
+function printMemberOwnBiodata(){
+  const record=memberOwnBiodataRecord;
+  if(!record)return RH.toast('প্রথমে আপনার বায়োডাটা লোড করুন।',false);
+  const popup=window.open('','_blank');
+  if(!popup)return RH.toast('পপ-আপ ব্লক হয়েছে। এই সাইটের Pop-ups Allow করে আবার চেষ্টা করুন।',false);
+  const html='<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+memberOwnEscape(record.biodata_code||'আমার বায়োডাটা')+'</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;padding:10mm;color:#203d32;font-family:"Noto Sans Bengali",sans-serif;line-height:1.35}.head{text-align:center;border-bottom:2px solid #b58a37;padding-bottom:5mm;margin-bottom:5mm}.head h1{font-size:18pt;margin:0;color:#176b4b}.head h2{font-size:11pt;margin:0 0 2mm;color:#9a772f}.head p{font-size:9pt;margin:2mm}.group{margin:0 0 4mm;break-inside:avoid}.group h3{background:#176b4b;color:#fff;padding:2mm 3mm;font-size:10pt;margin:0}.group table{width:100%;border-collapse:collapse}.group th,.group td{border:1px solid #b9c9bf;padding:2mm 2.5mm;text-align:left;vertical-align:top;font-size:8pt;overflow-wrap:anywhere}.group th{width:24%;background:#f2f6f1}.group td{width:26%}.foot{border-top:1px solid #ccd8cf;margin-top:5mm;padding-top:2mm;font-size:8pt;text-align:center;color:#65796d}@page{size:A4 portrait;margin:8mm}@media print{body{padding:0}.group{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><div class="head"><h2>জান্নাতের পথে সাথীর সন্ধানে</h2><h1>সদস্যের পূরণকৃত বায়োডাটা</h1><p>'+memberOwnEscape(record.full_name||record.form_data?.fullName||'')+' · '+memberOwnEscape(record.biodata_code||'')+'</p></div>'+memberOwnBiodataSections(record).replace(/<section class="member-own-section">/g,'<section class="group">').replace(/<\\/section>/g,'</section>').replace(/<h2>/g,'<h3>').replace(/<\\/h2>/g,'</h3>')+'<div class="foot">ব্যক্তিগত ও গোপনীয় তথ্য · জান্নাতের পথে সাথীর সন্ধানে</div><script>window.addEventListener("load",()=>setTimeout(()=>window.print(),350));</script></body></html>';
+  popup.document.open();popup.document.write(html);popup.document.close();
 }
 
 async function loadHome() {
@@ -1580,7 +1657,7 @@ async function loadAuditLogs() {
   memberLauncher.id='memberFeatureLauncher';
   memberLauncher.className='member-feature-launcher';
   memberLauncher.innerHTML='<h2 class="member-feature-heading"><i class="fas fa-th-large"></i> সকল ফিচার</h2><div class="member-feature-grid">'+[
-    ['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
+    ['my-biodata','fa-file-alt','আমার বায়োডাটা'],['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
   ].map(([tab,ico,label])=>'<button type="button" class="member-feature-card" data-open-tab="'+tab+'" aria-label="'+label+'"><i class="fas '+ico+'"></i><span>'+label+'</span></button>').join('')+'</div>';
   document.getElementById('panel-home')?.prepend(memberLauncher);
   memberLauncher.querySelectorAll('[data-open-tab]').forEach(card=>card.addEventListener('click',()=>document.querySelector('#dashboardSidebar [data-tab="'+card.dataset.openTab+'"]')?.click()));
@@ -1604,6 +1681,7 @@ async function loadAuditLogs() {
       document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
       btn.classList.add('active');document.getElementById('panel-'+btn.dataset.tab)?.classList.add('active');
       if(typeof closeDashboardSidebar==='function')closeDashboardSidebar();
+      if(btn.dataset.tab==='my-biodata')loadMemberOwnBiodata();
       if(btn.dataset.tab==='member-matches')loadSmartMatches();
       if(btn.dataset.tab==='member-compare')renderCompare();
       if(btn.dataset.tab==='member-privacy')loadPrivacySettings();
