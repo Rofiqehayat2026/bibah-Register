@@ -224,6 +224,17 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
 .member-payment-status{display:inline-block;padding:4px 8px;border-radius:20px;font-weight:700;font-size:.8rem}
 .member-payment-status.approved{background:#e4f4e9;color:#17603a}.member-payment-status.pending{background:#fff4d6;color:#805b00}.member-payment-status.rejected{background:#ffebea;color:#9b241b}
 @media(max-width:600px){.member-sidebar-profile{gap:9px;padding:11px 8px}.member-sidebar-profile .member-avatar{width:50px;height:50px;flex-basis:50px}.member-sidebar-profile .member-identity strong{font-size:.9rem}.member-sidebar-profile .member-identity span{font-size:.74rem}}
+
+.member-progress-card{margin-top:18px;padding:16px;border:1px solid #dce9df;border-radius:14px;background:#fbfdfb}
+.member-progress-card h3{margin:0 0 13px;color:#174d38;font-size:1.05rem}
+.member-progress-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.member-progress-step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;min-width:0;position:relative;line-height:1.2}
+.member-progress-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#edf0ed;color:#68756b;font-weight:800;border:2px solid #d5ddd6}
+.member-progress-step.done .member-progress-dot{background:#dff3e6;border-color:#62a77b;color:#17603a}
+.member-progress-step.active .member-progress-dot{background:#fff2d2;border-color:#d8a63c;color:#805b00}
+.member-progress-step strong{font-size:.82rem;color:#294d39}.member-progress-step small{display:block;font-size:.72rem;color:#66756b;margin-top:3px;overflow-wrap:anywhere}
+.member-notification-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+@media(max-width:650px){.member-progress-track{grid-template-columns:1fr;gap:11px}.member-progress-step{flex-direction:row;text-align:left;align-items:flex-start}.member-progress-dot{flex:0 0 30px}.member-progress-step>div{padding-top:2px}}
 </style>
 </head>
 <body class="member-page">
@@ -778,7 +789,7 @@ async function printMemberOwnBiodata(){
 async function loadHome() {
   const el = document.getElementById('biodataStatusCard');
   const { data, error } = await sb.from('biodata_records')
-    .select('id, biodata_code, applicant_type, status, created_at')
+    .select('id, biodata_code, applicant_type, status, created_at, verification_status, reviewed_at, marriage_completed, marriage_completed_at')
     .eq('user_id', currentSession.user.id)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -816,6 +827,7 @@ async function loadHome() {
     revisionNotice = `<div class="alert alert-error" style="margin-top:1rem"><strong>সংশোধনের নির্দেশনা:</strong><br>${RH.esc(note)}<br><a class="btn mt-1" href="biodata-form.html" style="display:inline-flex">সংশোধন করে পুনরায় জমা দিন</a></div>`;
   }
 
+  const progressHtml=renderMemberApplicationProgress(data);
   el.innerHTML = `
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;align-items:center">
       <div>
@@ -834,17 +846,42 @@ async function loadHome() {
         </a>
       </div>
     </div>
-    ${revisionNotice}`;
+    ${revisionNotice}${progressHtml}`;
 }
 
-async function loadNotifications() {
-  const el=document.getElementById('notificationsList');
+function renderMemberApplicationProgress(data){
+  const status=data.status||'pending';
+  const submitted=true,reviewed=['approved','rejected','revision_requested'].includes(status),approved=status==='approved';
+  const verified=data.verification_status==='verified',married=data.marriage_completed===true;
+  const steps=[
+    {label:'বায়োডাটা জমা',date:data.created_at,done:submitted,detail:'আপনার আবেদন সিস্টেমে জমা হয়েছে'},
+    {label:'অ্যাডমিন যাচাই',date:data.reviewed_at,done:reviewed,active:status==='pending',detail:status==='revision_requested'?'সংশোধন প্রয়োজন':status==='rejected'?'আবেদন বাতিল':'তথ্য যাচাই'},
+    {label:'অনুমোদন',date:data.reviewed_at,done:approved,active:status==='pending',detail:approved?'বায়োডাটা অনুমোদিত':status==='revision_requested'?'সংশোধনের পর পুনরায় যাচাই হবে':'যাচাই সম্পন্ন হলে এখানে দেখাবে'},
+    {label:'প্রোফাইল ভেরিফিকেশন',date:data.verified_at,done:verified,active:approved&&!verified,detail:verified?'প্রোফাইল যাচাইকৃত':'অ্যাডমিন যাচাই বাকি'},
+    {label:'বিবাহ সম্পন্ন',date:data.marriage_completed_at,done:married,active:false,detail:married?'বিবাহ সম্পন্ন হিসেবে চিহ্নিত':'এখনো সম্পন্ন হয়নি'}
+  ];
+  return '<section class="member-progress-card"><h3><i class="fas fa-route"></i> আবেদন অগ্রগতি</h3><div class="member-progress-track">'+steps.map((s,i)=>'<div class="member-progress-step '+(s.done?'done':s.active?'active':'')+'"><span class="member-progress-dot">'+(s.done?'✓':String(i+1))+'</span><div><strong>'+s.label+'</strong><small>'+s.detail+'</small>'+(s.date?'<small>'+RH.fmtDate(s.date)+'</small>':'')+'</div></div>').join('')+'</div></section>';
+}
+
+async function loadNotifications(targetId='notificationsList') {
+  const el=document.getElementById(targetId);
+  if(!el||!currentSession?.user)return;
   const {data,error}=await sb.from('notifications').select('*').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(20);
   if(error){el.innerHTML='<div class="alert alert-error">'+RH.esc(error.message)+'</div>';return;}
   if(!data?.length){el.innerHTML='<div class="alert alert-info">কোনো নোটিফিকেশন নেই।</div>';return;}
-  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>তারিখ ও সময়</th><th>বিষয়</th><th>বিস্তারিত</th><th>অবস্থা</th></tr></thead><tbody>'+data.map(n=>'<tr><td>'+RH.fmtDate(n.created_at)+'</td><td>'+RH.esc(n.title)+'</td><td>'+RH.esc(n.message)+'</td><td>'+(n.is_read?'পড়া হয়েছে':'নতুন')+'</td></tr>').join('')+'</tbody></table></div>';
-  const unreadIds=data.filter(n=>!n.is_read).map(n=>n.id);
-  if(unreadIds.length){const {error:uErr}=await sb.from('notifications').update({is_read:true}).in('id',unreadIds);if(uErr)console.warn('notify update:',uErr);}
+  const unread=data.filter(n=>!n.is_read).length;
+  el.innerHTML='<div class="member-notification-toolbar"><strong>মোট '+data.length+'টি · অপঠিত '+unread+'টি</strong>'+(unread?'<button class="btn btn-small" type="button" onclick="markAllMemberNotificationsRead(\''+targetId+'\')">সব পড়া হয়েছে চিহ্নিত করুন</button>':'')+'</div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>তারিখ ও সময়</th><th>বিষয়</th><th>বিস্তারিত</th><th>অবস্থা / কাজ</th></tr></thead><tbody>'+data.map(n=>'<tr><td>'+RH.fmtDate(n.created_at)+'</td><td>'+RH.esc(n.title)+'</td><td>'+RH.esc(n.message)+'</td><td>'+(n.is_read?'<span class="badge">পড়া হয়েছে</span>':'<span class="badge badge-pending">নতুন</span> <button class="btn btn-small" type="button" onclick="markMemberNotificationRead(\''+n.id+'\',\''+targetId+'\')">পড়েছি</button>')+'</td></tr>').join('')+'</tbody></table></div>';
+}
+
+async function markMemberNotificationRead(id,targetId='notificationsList'){
+ const {error}=await sb.from('notifications').update({is_read:true}).eq('id',id).eq('user_id',currentSession.user.id);
+ if(error)return RH.toast('নোটিফিকেশন আপডেট হয়নি: '+RH.esc(error.message),false);
+ await loadNotifications(targetId);
+}
+async function markAllMemberNotificationsRead(targetId='notificationsList'){
+ const {error}=await sb.from('notifications').update({is_read:true}).eq('user_id',currentSession.user.id).eq('is_read',false);
+ if(error)return RH.toast('নোটিফিকেশন আপডেট হয়নি: '+RH.esc(error.message),false);
+ await loadNotifications(targetId);RH.toast('সব নোটিফিকেশন পড়া হয়েছে।');
 }
 
 async function loadBrowse() {
@@ -1677,6 +1714,7 @@ async function loadAuditLogs() {
   if(!nav)return;
   const memberItems=[
     ['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং','member'],
+    ['member-notifications','fa-bell','নোটিফিকেশন কেন্দ্র','member'],
     ['member-compare','fa-scale-balanced','বায়োডাটা তুলনা','member'],
     ['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস','member'],
     ['member-support','fa-headset','সহায়তা / অভিযোগ','member']
@@ -1696,11 +1734,12 @@ async function loadAuditLogs() {
   memberLauncher.id='memberFeatureLauncher';
   memberLauncher.className='member-feature-launcher';
   memberLauncher.innerHTML='<h2 class="member-feature-heading"><i class="fas fa-th-large"></i> সকল ফিচার</h2><div class="member-feature-grid">'+[
-    ['my-biodata','fa-file-alt','আমার বায়োডাটা'],['member-payments','fa-receipt','পেমেন্ট তথ্য'],['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
+    ['my-biodata','fa-file-alt','আমার বায়োডাটা'],['member-notifications','fa-bell','নোটিফিকেশন কেন্দ্র'],['member-payments','fa-receipt','পেমেন্ট তথ্য'],['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
   ].map(([tab,ico,label])=>'<button type="button" class="member-feature-card" data-open-tab="'+tab+'" aria-label="'+label+'"><i class="fas '+ico+'"></i><span>'+label+'</span></button>').join('')+'</div>';
   document.getElementById('panel-home')?.prepend(memberLauncher);
   memberLauncher.querySelectorAll('[data-open-tab]').forEach(card=>card.addEventListener('click',()=>document.querySelector('#dashboardSidebar [data-tab="'+card.dataset.openTab+'"]')?.click()));
   const panels=[
+    ['member-notifications','<div class="section-title"><i class="fas fa-bell"></i> নোটিফিকেশন কেন্দ্র</div><p class="text-muted">অ্যাডমিনের পাঠানো বার্তা ও আপনার অ্যাকাউন্ট-সংক্রান্ত আপডেট এখানে পাবেন।</p><div id="memberNotificationsList">লোড হচ্ছে...</div>'],
     ['member-payments','<div class="section-title"><i class="fas fa-receipt"></i> আমার পেমেন্ট তথ্য</div><p class="text-muted">আপনার বায়োডাটার সঙ্গে যুক্ত সব পেমেন্ট রেকর্ড নিচের টেবিলে দেখানো হবে।</p><div id="memberPaymentHistory">পেমেন্ট তথ্য লোড হচ্ছে...</div>'],
     ['member-matches','<div class="section-title"><i class="fas fa-wand-magic-sparkles"></i> আপনার পছন্দের সঙ্গে মিল থাকা প্রার্থী</div><p class="text-muted">বয়স, এলাকা, শিক্ষা, বৈবাহিক অবস্থা ও ভেরিফিকেশন বিবেচনায় মিলের স্কোর দেখানো হবে।</p><button class="btn btn-secondary mb-2" onclick="loadSmartMatches()">রিফ্রেশ</button><div id="smartMatchesList">লোড হচ্ছে...</div>'],
     ['member-compare','<div class="section-title"><i class="fas fa-scale-balanced"></i> বায়োডাটা তুলনা</div><p class="text-muted">স্মার্ট ম্যাচিং বা প্রার্থী তালিকা থেকে সর্বোচ্চ ৩টি প্রোফাইল তুলনার জন্য নির্বাচন করুন।</p><div id="compareSelection" class="alert alert-info">এখনো কোনো প্রোফাইল নির্বাচন করা হয়নি।</div><div id="compareResults"></div>'],
@@ -1722,6 +1761,7 @@ async function loadAuditLogs() {
       btn.classList.add('active');document.getElementById('panel-'+btn.dataset.tab)?.classList.add('active');
       if(typeof closeDashboardSidebar==='function')closeDashboardSidebar();
       if(btn.dataset.tab==='my-biodata')loadMemberOwnBiodata();
+      if(btn.dataset.tab==='member-notifications')loadNotifications('memberNotificationsList');
       if(btn.dataset.tab==='member-payments')loadMemberPaymentHistory();
       if(btn.dataset.tab==='member-matches')loadSmartMatches();
       if(btn.dataset.tab==='member-compare')renderCompare();
