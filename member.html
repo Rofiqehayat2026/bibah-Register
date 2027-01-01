@@ -699,7 +699,7 @@ function memberOwnBiodataSections(record){
   const groups=memberOwnBiodataGroups.concat(extra.length?[{title:'অন্যান্য তথ্য',keys:extra}]:[]);
   const typeMap={male:'পাত্র',female:'পাত্রী',boy_khunsha:'ছেলে খুনসা',girl_khunsha:'মেয়ে খুনসা'};
   return groups.map(g=>{
-    const rows=g.keys.map(k=>{
+    const entries=g.keys.map(k=>{
       let v=d[k];
       if(k==='dob')v=v||record.date_of_birth||record.dob;
       if(k==='fullName')v=v||record.full_name;
@@ -710,11 +710,19 @@ function memberOwnBiodataSections(record){
       if(k==='permanentDivision')v=v||record.permanent_division;
       if(k==='groomMaritalStatus'||k==='brideMaritalStatus')v=v||record.marital_status;
       if(k==='applicantType'&&v)v=typeMap[v]||v;
-      const val=memberOwnValue(v);if(!val)return '';
+      const val=memberOwnValue(v);if(!val)return null;
       const wide=val.length>65||['ownDeeniDetail','educationDetail','incomeSource','physicalProblemDetail','extraRequirements'].includes(k);
-      return '<tr><th>'+memberOwnEscape(memberOwnBiodataLabels[k]||k)+'</th><td'+(wide?' colspan="3"':'')+'>'+memberOwnEscape(val)+'</td></tr>';
-    }).filter(Boolean).join('');
-    return rows?'<section class="member-own-section"><h2>'+memberOwnEscape(g.title)+'</h2><table><tbody>'+rows+'</tbody></table></section>':'';
+      return {label:memberOwnBiodataLabels[k]||k,value:val,wide};
+    }).filter(Boolean);
+    const rows=[];
+    for(let i=0;i<entries.length;){
+      const x=entries[i];
+      if(x.wide){rows.push('<tr><th>'+memberOwnEscape(x.label)+'</th><td colspan="3">'+memberOwnEscape(x.value)+'</td></tr>');i++;continue;}
+      const y=entries[i+1];
+      rows.push('<tr><th>'+memberOwnEscape(x.label)+'</th><td>'+memberOwnEscape(x.value)+'</td>'+(y&&!y.wide?'<th>'+memberOwnEscape(y.label)+'</th><td>'+memberOwnEscape(y.value)+'</td>':'<th></th><td></td>')+'</tr>');
+      i+=y&&!y.wide?2:1;
+    }
+    return rows.length?'<section class="member-own-section"><h2>'+memberOwnEscape(g.title)+'</h2><table><tbody>'+rows.join('')+'</tbody></table></section>':'';
   }).join('');
 }
 async function loadMemberOwnBiodata(){
