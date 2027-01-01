@@ -1907,11 +1907,19 @@ async function printAdminBiodata(id) {
       if(k==='permanentDistrict') v=v||record.permanent_district;
       if(k==='permanentDivision') v=v||record.permanent_division;
       if(k==='groomMaritalStatus'||k==='brideMaritalStatus') v=v||record.marital_status;
-      const value=show(v); if(!value) return '';
+      const value=show(v); if(!value) return null;
       const wide=['ownDeeniDetail','educationDetail','incomeSource','physicalProblemDetail','extraRequirements'].includes(k) || value.length>65;
-      return `<div class="item ${wide?'wide':''}"><span class="label">${esc(labels[k]||extraLabels[k]||'অন্যান্য তথ্য')}:</span><span class="value">${esc(value)}</span></div>`;
-    }).filter(Boolean).join('');
-    return entries?`<section class="section ${g.title==='বৈবাহিক অবস্থা, সন্তান ও প্রত্যাশা'?'expectations-section':''}"><h2>${esc(g.title)}</h2><div class="items">${entries}</div></section>`:'';
+      return {label:labels[k]||extraLabels[k]||'অন্যান্য তথ্য',value,wide};
+    }).filter(Boolean);
+    if(!entries.length)return '';
+    const rows=[];
+    for(let i=0;i<entries.length;){
+      const a=entries[i++];
+      if(a.wide){rows.push(`<tr class="wide-row"><th>${esc(a.label)}</th><td colspan="3">${esc(a.value)}</td></tr>`);continue;}
+      const b=entries[i]&&!entries[i].wide?entries[i++]:null;
+      rows.push(`<tr><th>${esc(a.label)}</th><td>${esc(a.value)}</td>${b?`<th>${esc(b.label)}</th><td>${esc(b.value)}</td>`:'<th></th><td></td>'}</tr>`);
+    }
+    return `<section class="section"><h2>${esc(g.title)}</h2><table class="biodata-info-table"><tbody>${rows.join('')}</tbody></table></section>`;
   }).join('');
   popup.document.open();
   popup.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(record.biodata_code||'বায়োডাটা')} - A4</title>
@@ -1924,8 +1932,13 @@ async function printAdminBiodata(id) {
   .topline{height:4px;background:linear-gradient(90deg,var(--green),#7cae91,var(--gold));margin:-8mm -9mm 5mm}
   .brand{text-align:center;border-bottom:1px solid var(--line);padding-bottom:3mm;margin-bottom:3mm}.brand .small{font-size:8pt;color:var(--gold);font-weight:700}.brand h1{font-size:18pt;line-height:1.2;margin:1mm 0;color:var(--green);font-weight:800}.brand .slogan{font-size:8pt;color:var(--muted)}
   .identity{display:flex;align-items:center;justify-content:space-between;gap:6mm;background:var(--soft);border:1px solid #d8e9e0;border-radius:8px;padding:2mm 3mm;margin-bottom:3mm}.identity .name{font-size:12pt;font-weight:800}.identity .type{font-size:8pt;color:var(--green);font-weight:700}.code{text-align:right;font-size:7pt;color:var(--muted)}.code strong{display:block;color:var(--green);font-size:10pt}
-  .sections{display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm;align-items:start}.section{border:1px solid var(--line);border-radius:6px;overflow:hidden;break-inside:avoid}.section h2{font-size:8pt;margin:0;padding:1.35mm 2mm;background:#087b59;color:#fff;font-weight:800;border-bottom:1px solid #087b59}.items{padding:1.2mm 2mm;display:grid;grid-template-columns:1fr 1fr;gap:1mm 2mm}.item{min-width:0;font-size:6.6pt;display:flex;gap:1mm;align-items:flex-start;border-bottom:1px dotted #e8eeee;padding-bottom:.4mm}.item.wide{grid-column:1/-1}.label{color:var(--muted);white-space:nowrap;font-weight:500}.value{color:#203d4a;font-weight:600;overflow-wrap:anywhere}
-  .expectations-section .items{grid-template-columns:1fr 1fr}.expectations-section .item{display:block}.expectations-section .label,.expectations-section .value{display:block;text-align:left;white-space:normal}.expectations-section .value{margin-top:.4mm}
+  .sections{display:grid;grid-template-columns:1fr 1fr;gap:2mm 3mm;align-items:start}.section{border:1px solid var(--line);border-radius:6px;overflow:hidden;break-inside:avoid}.section h2{font-size:8pt;margin:0;padding:1.35mm 2mm;background:#087b59;color:#fff;font-weight:800;border-bottom:1px solid #087b59}
+  .biodata-info-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:6.5pt;line-height:1.35}
+  .biodata-info-table th,.biodata-info-table td{padding:1.05mm 1.35mm;border:1px solid #e1e9e7;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+  .biodata-info-table th{width:22%;background:#f3f8f5;color:var(--muted);font-weight:600}
+  .biodata-info-table td{width:28%;color:#203d4a;font-weight:600}
+  .biodata-info-table .wide-row th{width:22%}.biodata-info-table .wide-row td{width:auto}
+  
   .footer{margin-top:2.5mm;border-top:1px solid var(--line);padding-top:1.5mm;display:flex;justify-content:space-between;gap:4mm;font-size:6.3pt;color:var(--muted)}.footer strong{color:var(--green)}
   @page{size:A4 portrait;margin:0}@media print{body{background:#fff}.toolbar{display:none!important}.sheet{margin:0;width:210mm;height:297mm;box-shadow:none;overflow:hidden}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
@@ -1937,9 +1950,8 @@ async function printAdminBiodata(id) {
     .toolbar button{min-height:42px;padding:10px 14px;font-size:14px}
     .sheet{width:100%;height:auto;min-height:297mm;margin:0 auto 14px;padding:7mm 5mm;overflow:visible;box-shadow:0 3px 16px #18354418}
     .sections{grid-template-columns:1fr;gap:3mm}
-    .items{grid-template-columns:1fr 1fr;gap:1.5mm 2mm}
-    .item{font-size:9pt;line-height:1.45;overflow-wrap:anywhere}
-    .label{white-space:normal}
+    .biodata-info-table{font-size:8.5pt;line-height:1.4}
+    .biodata-info-table th,.biodata-info-table td{padding:1.6mm 1.8mm}
     .brand h1{font-size:17pt}
     .identity{gap:3mm;flex-wrap:wrap}
   }
@@ -1947,7 +1959,8 @@ async function printAdminBiodata(id) {
     html,body{width:210mm!important;min-width:210mm!important;overflow:visible!important}
     .sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:8mm 9mm 7mm!important;overflow:hidden!important;box-shadow:none!important}
     .sections{grid-template-columns:1fr 1fr!important;gap:2mm 3mm!important}
-    .items{grid-template-columns:1fr 1fr!important}
+    .biodata-info-table{font-size:6.5pt!important}
+    .biodata-info-table th,.biodata-info-table td{padding:1.05mm 1.35mm!important}
   }
 
 </style></head><body><div class="toolbar"><span>বায়োডাটা প্রিন্ট প্রিভিউ · A4 এক পৃষ্ঠা</span><button onclick="window.print()">▤ প্রিন্ট / PDF সংরক্ষণ</button></div>
