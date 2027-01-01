@@ -1852,7 +1852,7 @@ async function loadAuditLogs() {
   const memberProfileObserver=new MutationObserver(()=>{
     if(document.body.classList.contains('member-page'))renderMemberSidebarProfile();
   });
-  memberProfileObserver.observe(document.body,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+  memberProfileObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
   renderMemberSidebarProfile();
   window.addEventListener('load',()=>{
     if(document.body.classList.contains('member-page')){renderMemberSidebarProfile();showAccessExpiryReminders().catch(console.warn);
