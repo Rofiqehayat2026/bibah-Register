@@ -1939,7 +1939,7 @@ async function printAdminBiodata(id) {
 </style></head><body><div class="toolbar"><span>বায়োডাটা প্রিন্ট প্রিভিউ · A4 এক পৃষ্ঠা</span><button onclick="window.print()">▤ প্রিন্ট / PDF সংরক্ষণ</button></div>
   <main class="sheet"><div class="topline"></div><header class="brand"><div class="small">বিবাহের উদ্দেশ্যে পরিচিতি</div><h1>রফিকে হায়াত</h1><div class="slogan">“জান্নাতের পথে সাথীর সন্ধানে...”</div></header>
   <div class="identity"><div><div class="type">${esc(typeMap[record.applicant_type]||record.applicant_type||'বায়োডাটা')}</div><div class="name">${esc(record.full_name||d.fullName||'নাম উল্লেখ নেই')}</div></div><div class="code">বায়োডাটা আইডি<strong>${esc(record.biodata_code||'—')}</strong></div></div>
-  <div class="sections">${sections}</div><footer class="footer"><span>ব্যক্তিগত ও গোপনীয় তথ্য — অনুমতি ছাড়া প্রচার করবেন না</span><span><strong>রফিকে হায়াত</strong> · জান্নাতের পথে সাথীর সন্ধানে</span></footer></main>'+paymentSection+'</body></html>`);
+  <div class="sections">${sections}</div><footer class="footer"><span>ব্যক্তিগত ও গোপনীয় তথ্য — অনুমতি ছাড়া প্রচার করবেন না</span><span><strong>রফিকে হায়াত</strong> · জান্নাতের পথে সাথীর সন্ধানে</span></footer></main>${paymentSection}</body></html>`);
   popup.document.close();
   popup.focus();
 }
