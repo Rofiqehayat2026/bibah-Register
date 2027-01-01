@@ -136,6 +136,14 @@ body{padding:0;background:#f3f7f6;font-family:'Hind Siliguri','Noto Sans Bengali
 body.member-page .role-admin,body.member-page .role-super,body.member-page .role-audit,body.member-page #panel-admin-requests,body.member-page #panel-admin-biodata,body.member-page #panel-super-admin,body.member-page #panel-site-content,body.member-page #panel-audit{display:none!important}
 body.admin-page .role-member,body.admin-page #panel-home,body.admin-page #panel-browse,body.admin-page #panel-requests,body.admin-page #panel-approved,body.admin-page #panel-account{display:none!important}
 
+/* Compact identity profile in dashboard header */
+.header-profile{display:flex;align-items:center;gap:10px;min-width:210px;max-width:310px;padding:7px 11px;border:1px solid #e5e9df;border-radius:13px;background:linear-gradient(145deg,#fff,#f8faf5);box-shadow:0 3px 10px rgba(24,65,44,.045)}
+.header-profile-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:2px solid #d9c48d;background:#edf3e9;color:#176b4b;font-size:1.2rem}
+.header-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.header-profile-details{display:flex;flex-direction:column;min-width:0;gap:1px;line-height:1.35}
+.header-profile-details strong{font-size:.94rem;font-weight:800;color:#174b37;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-profile-details span{font-size:.73rem;color:#63766a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:520px){.header-profile{width:100%;max-width:none;order:4;padding:8px 10px}.header-profile-avatar{width:44px;height:44px;flex-basis:44px}.header-profile-details strong{font-size:.9rem}}
 /* ===== Premium emerald & antique-gold visual system ===== */
 :root{
  --primary:#124b38;--green:#176b4b;--ink:#20352b;--muted:#687e72;
@@ -445,7 +453,15 @@ body.dashboard-initializing::before{content:"প্রশাসনিক পর�
           <div id="adminNotificationUpdated" class="admin-notification-foot"></div>
         </div>
       </div>
-      <span id="roleChip" class="role-chip header-role-chip hidden"></span><span id="userInfo" style="font-size:.9rem;color:#45748a"></span>
+      <div id="headerProfile" class="header-profile" aria-label="অ্যাকাউন্ট পরিচিতি">
+        <div id="headerProfileAvatar" class="header-profile-avatar"><i class="fas fa-user"></i></div>
+        <div class="header-profile-details">
+          <strong id="headerProfileName">লোড হচ্ছে...</strong>
+          <span id="headerProfileId">আইডি: —</span>
+          <span id="headerProfilePhone">মোবাইল: —</span>
+          <span id="headerProfileRole">ভূমিকা: —</span>
+        </div>
+      </div><span id="userInfo" class="hidden" aria-hidden="true"></span>
       <button class="header-action-button header-logout" onclick="RH.logout()"><i class="fas fa-sign-out-alt"></i> লগআউট</button>
     </div>
   </div>
@@ -848,7 +864,27 @@ async function loadAdminSummary(){
     }
 
     if (currentRole === 'member') currentProfile = await bootTimeout(RH.getProfile(), 'সদস্য প্রোফাইল লোড');
-    const displayName = currentAdminIdentity?.username || currentProfile?.full_name || currentProfile?.name || currentProfile?.display_name || currentSession.user.user_metadata?.full_name || currentSession.user.user_metadata?.name || currentSession.user.email || 'ব্যবহারকারী';
+    let memberCode = '';
+    if (currentRole === 'member') {
+      try {
+        const {data:ownBiodata} = await sb.from('biodata_records').select('biodata_code').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+        memberCode = ownBiodata?.biodata_code || '';
+      } catch(e) { console.warn('Member code unavailable for profile header:',e); }
+    }
+    const displayName = currentAdminIdentity?.full_name || currentAdminIdentity?.name || currentAdminIdentity?.username || currentProfile?.full_name || currentProfile?.name || currentProfile?.display_name || currentSession.user.user_metadata?.full_name || currentSession.user.user_metadata?.name || currentSession.user.email || 'ব্যবহারকারী';
+    const displayPhone = currentAdminIdentity?.phone || currentProfile?.phone || currentSession.user.phone || 'তথ্য পাওয়া যায়নি';
+    const roleNames = {member:'সদস্য',admin:'অ্যাডমিন',super_admin:'সুপার অ্যাডমিন'};
+    const avatarUrl = currentProfile?.avatar_url || currentProfile?.profile_image || currentSession.user.user_metadata?.avatar_url || currentSession.user.user_metadata?.picture || '';
+    const profileNameEl=document.getElementById('headerProfileName');
+    const profileIdEl=document.getElementById('headerProfileId');
+    const profilePhoneEl=document.getElementById('headerProfilePhone');
+    const profileRoleEl=document.getElementById('headerProfileRole');
+    if(profileNameEl)profileNameEl.textContent=displayName;
+    if(profileIdEl)profileIdEl.textContent=(currentRole==='member'?'সদস্য আইডি: ':'অ্যাডমিন আইডি: ')+(memberCode || currentAdminIdentity?.admin_code || currentAdminIdentity?.id || '—');
+    if(profilePhoneEl)profilePhoneEl.textContent='মোবাইল: '+displayPhone;
+    if(profileRoleEl)profileRoleEl.textContent='ভূমিকা: '+(roleNames[currentRole]||'সদস্য');
+    const avatarEl=document.getElementById('headerProfileAvatar');
+    if(avatarEl&&avatarUrl){const img=document.createElement('img');img.src=avatarUrl;img.alt='প্রোফাইল ছবি';img.onerror=()=>{avatarEl.innerHTML='<i class="fas fa-user"></i>';};avatarEl.replaceChildren(img);}
     const userInfo = document.getElementById('userInfo');
     if (userInfo) userInfo.textContent = displayName;
 
@@ -1795,7 +1831,7 @@ async function printAdminBiodata(id) {
     ['প্রশাসনিক মন্তব্য',payment?.admin_note||'—']
   ];
   const paymentSection='<main class="sheet payment-page"><div class="topline"></div><header class="brand"><div class="small">সদস্যের আর্থিক বিবরণ</div><h1>পেমেন্ট তথ্য</h1><div class="slogan">বায়োডাটা আইডি: '+esc(record.biodata_code||'—')+' · '+esc(record.full_name||'')+'</div></header><section class="section payment-box"><h2>পেমেন্টের বিস্তারিত</h2><div class="items payment-items">'+paymentRows.map(([k,v])=>'<div class="item wide"><span class="label">'+esc(k)+':</span><span class="value">'+esc(v)+'</span></div>').join('')+'</div></section><p class="payment-note">'+(payment?'এই তথ্য সিস্টেমে সংরক্ষিত পেমেন্ট রেকর্ড থেকে নেওয়া হয়েছে।':'এই বায়োডাটার সঙ্গে কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।')+'</p><footer class="footer"><span>ব্যক্তিগত ও গোপনীয় তথ্য</span><span><strong>রফিকে হায়াত</strong> · জান্নাতের পথে সাথীর সন্ধানে</span></footer></main>';
-  popup.document.open();popup.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>প্রিন্ট প্রস্তুত হচ্ছে</title></head><body style="font-family:sans-serif;padding:24px">পেমেন্ট তথ্যসহ প্রিন্ট প্রস্তুত হচ্ছে...</body></html>');popup.document.close();
+
   const d = record.form_data && typeof record.form_data === 'object' ? record.form_data : {};
   const labels = {
     applicantType:'সদস্যের ধরন',fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',ageField:'বয়স',nid:'জাতীয় পরিচয়পত্র',mobile:'মোবাইল',whatsapp:'WhatsApp',alternatePhone:'বিকল্প মোবাইল',
