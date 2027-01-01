@@ -1347,9 +1347,26 @@ async function toggleAdminActive(userId,active) {
 }
 
 // ============ ADMIN BIODATA A4 PRINT ============
-function printAdminBiodata(id) {
+async function printAdminBiodata(id) {
   const record = adminBiodataCache[id];
   if (!record) return RH.toast('বায়োডাটার তথ্য তালিকায় পাওয়া যায়নি। সংশ্লিষ্ট বায়োডাটা তালিকা আবার খুলে প্রিন্ট করুন।', false);
+  let payment=null;
+  try {
+    const result=await sb.from('payments').select('amount,payment_method,transaction_id,sender_number,status,admin_note,created_at,reviewed_at').eq('biodata_id',record.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    if(!result.error) payment=result.data||null;
+  } catch(e) { console.warn('Payment details unavailable for print',e); }
+  const paymentMethod={bkash:'বিকাশ',nagad:'নগদ',rocket:'রকেট',bank:'ব্যাংক'}[payment?.payment_method]||payment?.payment_method||'—';
+  const paymentStatus={pending:'যাচাইয়ের অপেক্ষায়',approved:'অনুমোদিত',rejected:'বাতিল'}[payment?.status]||'পেমেন্ট তথ্য জমা নেই';
+  const paymentRows=[
+    ['পরিশোধের পরিমাণ',payment?.amount!=null?'৳ '+Number(payment.amount).toLocaleString('en-US'):'—'],
+    ['পেমেন্ট মাধ্যম',paymentMethod],['প্রেরকের নম্বর',payment?.sender_number||'—'],
+    ['লেনদেন নম্বর',payment?.transaction_id||'—'],['পেমেন্টের অবস্থা',paymentStatus],
+    ['জমার তারিখ',payment?.created_at?new Date(payment.created_at).toLocaleString('bn-BD'):'—'],
+    ['যাচাইয়ের তারিখ',payment?.reviewed_at?new Date(payment.reviewed_at).toLocaleString('bn-BD'):'—'],
+    ['প্রশাসনিক মন্তব্য',payment?.admin_note||'—']
+  ];
+  const paymentSection='<main class="sheet payment-page"><div class="topline"></div><header class="brand"><div class="small">সদস্যের আর্থিক বিবরণ</div><h1>পেমেন্ট তথ্য</h1><div class="slogan">বায়োডাটা আইডি: '+esc(record.biodata_code||'—')+' · '+esc(record.full_name||'')+'</div></header><section class="section payment-box"><h2>পেমেন্টের বিস্তারিত</h2><div class="items payment-items">'+paymentRows.map(([k,v])=>'<div class="item wide"><span class="label">'+esc(k)+':</span><span class="value">'+esc(v)+'</span></div>').join('')+'</div></section><p class="payment-note">'+(payment?'এই তথ্য সিস্টেমে সংরক্ষিত পেমেন্ট রেকর্ড থেকে নেওয়া হয়েছে।':'এই বায়োডাটার সঙ্গে কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।')+'</p><footer class="footer"><span>ব্যক্তিগত ও গোপনীয় তথ্য</span><span><strong>রফিকে হায়াত</strong> · জান্নাতের পথে সাথীর সন্ধানে</span></footer></main>';
+  popup.document.open();popup.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>প্রিন্ট প্রস্তুত হচ্ছে</title></head><body style="font-family:sans-serif;padding:24px">পেমেন্ট তথ্যসহ প্রিন্ট প্রস্তুত হচ্ছে...</body></html>');popup.document.close();
   const d = record.form_data && typeof record.form_data === 'object' ? record.form_data : {};
   const labels = {
     applicantType:'সদস্যের ধরন',fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',ageField:'বয়স',nid:'জাতীয় পরিচয়পত্র',mobile:'মোবাইল',whatsapp:'WhatsApp',alternatePhone:'বিকল্প মোবাইল',
@@ -1360,6 +1377,14 @@ function printAdminBiodata(id) {
     salah:'৫ ওয়াক্ত সালাত',parda:'পর্দা / দাড়ি',pardaDetail:'পর্দা / দাড়ির বিবরণ',mahram:'মাহরাম',avoidHaram:'হারাম বর্জন',ownDeeniDetail:'নিজের দ্বীনি অবস্থা',mazhab:'ফিকহ অনুসরণ',fiqhDetail:'ফিকহ অনুসরণের বিবরণ',
     educationType:'শিক্ষার ধরন',educationQualifications:'শিক্ষাগত যোগ্যতা',educationDetail:'অতিরিক্ত শিক্ষাগত বিবরণ',economicStatus:'অর্থনৈতিক অবস্থা',monthlyIncome:'মাসিক আয় (টাকা)',incomeSource:'আয়ের উৎস',
     groomMaritalStatus:'পাত্রের বৈবাহিক অবস্থা',brideMaritalStatus:'পাত্রীর বৈবাহিক অবস্থা',childrenBoys:'ছেলের সংখ্যা',childrenGirls:'মেয়ের সংখ্যা',prefAge:'প্রত্যাশিত বয়স',prefHeight:'প্রত্যাশিত উচ্চতা',prefArea:'প্রত্যাশিত এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদা'
+  };
+  const extraLabels = {
+    skills:'দক্ষতা',learning:'শেখার আগ্রহ',telegram:'টেলিগ্রাম নম্বর',prefAgeTo:'সর্বোচ্চ প্রত্যাশিত বয়স',prefAgeFrom:'সর্বনিম্ন প্রত্যাশিত বয়স',
+    avoidShirk:'শিরক থেকে বেঁচে থাকা',prefFamily:'প্রত্যাশিত পরিবার',sistersJob:'বোনদের পেশা',brothersJob:'ভাইদের পেশা',familyDeeni:'পারিবারিক দ্বীনি পরিবেশ',
+    hasChildren:'সন্তান আছে কি না',prefEconomic:'প্রত্যাশিত অর্থনৈতিক অবস্থা',prefHeightTo:'সর্বোচ্চ প্রত্যাশিত উচ্চতা',prefHeightFrom:'সর্বনিম্ন প্রত্যাশিত উচ্চতা',
+    prefComplexion:'প্রত্যাশিত গায়ের রং',prefMaritalForBride:'পাত্রীর বৈবাহিক অবস্থা সম্পর্কে পছন্দ',prefMaritalForGroom:'পাত্রের বৈবাহিক অবস্থা সম্পর্কে পছন্দ',
+    prefEducationTo:'প্রত্যাশিত সর্বোচ্চ শিক্ষা',prefEducationFrom:'প্রত্যাশিত সর্বনিম্ন শিক্ষা',
+    consentTruth:'তথ্যের সত্যতা সম্পর্কে অঙ্গীকার',consentCancel:'ভুল তথ্যের দায় স্বীকার',consentStorage:'তথ্য সংরক্ষণে সম্মতি'
   };
   const groups = [
     {title:'ব্যক্তিগত পরিচিতি ও যোগাযোগ',keys:['dob','ageField','nid','mobile','whatsapp','alternatePhone']},
@@ -1404,7 +1429,7 @@ function printAdminBiodata(id) {
       if(k==='groomMaritalStatus'||k==='brideMaritalStatus') v=v||record.marital_status;
       const value=show(v); if(!value) return '';
       const wide=['ownDeeniDetail','educationDetail','incomeSource','physicalProblemDetail','extraRequirements'].includes(k) || value.length>65;
-      return `<div class="item ${wide?'wide':''}"><span class="label">${esc(labels[k]||k)}:</span><span class="value">${esc(value)}</span></div>`;
+      return `<div class="item ${wide?'wide':''}"><span class="label">${esc(labels[k]||extraLabels[k]||'অন্যান্য তথ্য')}:</span><span class="value">${esc(value)}</span></div>`;
     }).filter(Boolean).join('');
     return entries?`<section class="section"><h2>${esc(g.title)}</h2><div class="items">${entries}</div></section>`:'';
   }).join('');
@@ -1417,7 +1442,7 @@ function printAdminBiodata(id) {
   :root{--ink:#173344;--muted:#607783;--green:#176b51;--gold:#c69a43;--line:#dce7e7;--soft:#f3f8f6}
   *{box-sizing:border-box}body{margin:0;background:#edf2f3;color:var(--ink);font-family:'Noto Sans Bengali',sans-serif;line-height:1.4}
   .toolbar{max-width:920px;margin:16px auto 10px;display:flex;justify-content:space-between;padding:0 12px}.toolbar button{border:0;border-radius:8px;padding:9px 16px;background:var(--green);color:white;font:600 14px inherit;cursor:pointer}
-  .sheet{width:210mm;height:297mm;margin:0 auto 20px;background:white;padding:8mm 9mm 7mm;box-shadow:0 8px 35px #18354420;overflow:hidden}
+  .payment-page{break-before:page;page-break-before:always}.payment-box{margin-top:8mm}.payment-items{grid-template-columns:1fr 1fr}.payment-note{margin-top:8mm;font-size:9pt;color:var(--muted)}.sheet{width:210mm;height:297mm;margin:0 auto 20px;background:white;padding:8mm 9mm 7mm;box-shadow:0 8px 35px #18354420;overflow:hidden}
   .topline{height:4px;background:linear-gradient(90deg,var(--green),#7cae91,var(--gold));margin:-8mm -9mm 5mm}
   .brand{text-align:center;border-bottom:1px solid var(--line);padding-bottom:3mm;margin-bottom:3mm}.brand .small{font-size:8pt;color:var(--gold);font-weight:700}.brand h1{font-size:18pt;line-height:1.2;margin:1mm 0;color:var(--green);font-weight:800}.brand .slogan{font-size:8pt;color:var(--muted)}
   .identity{display:flex;align-items:center;justify-content:space-between;gap:6mm;background:var(--soft);border:1px solid #d8e9e0;border-radius:8px;padding:2mm 3mm;margin-bottom:3mm}.identity .name{font-size:12pt;font-weight:800}.identity .type{font-size:8pt;color:var(--green);font-weight:700}.code{text-align:right;font-size:7pt;color:var(--muted)}.code strong{display:block;color:var(--green);font-size:10pt}
@@ -1510,7 +1535,7 @@ table.admin-table,table.admin-biodata-table{
 </style></head><body><div class="toolbar"><span>বায়োডাটা প্রিন্ট প্রিভিউ · A4 এক পৃষ্ঠা</span><button onclick="window.print()">▤ প্রিন্ট / PDF সংরক্ষণ</button></div>
   <main class="sheet"><div class="topline"></div><header class="brand"><div class="small">বিবাহের উদ্দেশ্যে পরিচিতি</div><h1>রফিকে হায়াত</h1><div class="slogan">“জান্নাতের পথে সাথীর সন্ধানে...”</div></header>
   <div class="identity"><div><div class="type">${esc(typeMap[record.applicant_type]||record.applicant_type||'বায়োডাটা')}</div><div class="name">${esc(record.full_name||d.fullName||'নাম উল্লেখ নেই')}</div></div><div class="code">বায়োডাটা আইডি<strong>${esc(record.biodata_code||'—')}</strong></div></div>
-  <div class="sections">${sections}</div><footer class="footer"><span>ব্যক্তিগত ও গোপনীয় তথ্য — অনুমতি ছাড়া প্রচার করবেন না</span><span><strong>রফিকে হায়াত</strong> · জান্নাতের পথে সাথীর সন্ধানে</span></footer></main></body></html>`);
+  <div class="sections">${sections}</div><footer class="footer"><span>ব্যক্তিগত ও গোপনীয় তথ্য — অনুমতি ছাড়া প্রচার করবেন না</span><span><strong>রফিকে হায়াত</strong> · জান্নাতের পথে সাথীর সন্ধানে</span></footer></main>'+paymentSection+'</body></html>`);
   popup.document.close();
   popup.focus();
 }
