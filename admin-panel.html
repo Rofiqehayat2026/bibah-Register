@@ -487,6 +487,7 @@ body.dashboard-initializing::before{content:"প্রশাসনিক পর�
     <button class="tab-btn role-member" data-tab="account"><i class="fas fa-user-cog"></i> আমার অ্যাকাউন্ট</button>
     <button class="tab-btn role-admin hidden" id="tabAdminRequests" data-tab="admin-requests"><i class="fas fa-clipboard-check"></i> আবেদন ব্যবস্থাপনা</button>
     <button class="tab-btn role-admin hidden" id="tabAdminBiodata" data-tab="admin-biodata"><i class="fas fa-file-alt"></i> বায়োডাটা যাচাই</button>
+    <button class="tab-btn role-admin hidden" id="tabAdminPasswordReset" data-tab="admin-password-reset"><i class="fas fa-key"></i> সদস্যের পাসওয়ার্ড রিসেট</button>
     <button class="tab-btn role-super hidden" id="tabSuperAdmin" data-tab="super-admin"><i class="fas fa-user-shield"></i> অ্যাডমিন পরিচালনা</button>
     <button class="tab-btn role-super hidden" id="tabSiteContent" data-tab="site-content"><i class="fas fa-bullhorn"></i> নোটিশ ও লিংক</button>
     <button class="tab-btn role-audit hidden" id="tabAudit" data-tab="audit"><i class="fas fa-clipboard-list"></i> অডিট লগ</button>
@@ -498,6 +499,7 @@ body.dashboard-initializing::before{content:"প্রশাসনিক পর�
     <div class="admin-feature-grid">
       <button type="button" id="featureAdminRequests" class="admin-feature-card role-admin" title="আবেদন ব্যবস্থাপনা" aria-label="আবেদন ব্যবস্থাপনা" onclick="document.getElementById('tabAdminRequests')?.click()"><i class="fas fa-clipboard-check" aria-hidden="true"></i><span class="admin-feature-label">আবেদন ব্যবস্থাপনা</span></button>
       <button type="button" id="featureAdminBiodata" class="admin-feature-card role-admin" title="বায়োডাটা যাচাই" aria-label="বায়োডাটা যাচাই" onclick="document.getElementById('tabAdminBiodata')?.click()"><i class="fas fa-file-alt" aria-hidden="true"></i><span class="admin-feature-label">বায়োডাটা যাচাই</span></button>
+      <button type="button" id="featureAdminPasswordReset" class="admin-feature-card role-admin" title="সদস্যের পাসওয়ার্ড রিসেট" aria-label="সদস্যের পাসওয়ার্ড রিসেট" onclick="document.getElementById('tabAdminPasswordReset')?.click()"><i class="fas fa-key" aria-hidden="true"></i><span class="admin-feature-label">পাসওয়ার্ড রিসেট</span></button>
       <button type="button" id="featureSuperAdmin" class="admin-feature-card role-super" title="অ্যাডমিন পরিচালনা" aria-label="অ্যাডমিন পরিচালনা" onclick="document.getElementById('tabSuperAdmin')?.click()"><i class="fas fa-user-shield" aria-hidden="true"></i><span class="admin-feature-label">অ্যাডমিন পরিচালনা</span></button>
       <button type="button" id="featureSiteContent" class="admin-feature-card role-super" title="নোটিশ ও লিংক" aria-label="নোটিশ ও লিংক" onclick="document.getElementById('tabSiteContent')?.click()"><i class="fas fa-bullhorn" aria-hidden="true"></i><span class="admin-feature-label">নোটিশ ও লিংক</span></button>
       <button type="button" id="featureAudit" class="admin-feature-card role-audit" title="অডিট লগ" aria-label="অডিট লগ" onclick="document.getElementById('tabAudit')?.click()"><i class="fas fa-clipboard-list" aria-hidden="true"></i><span class="admin-feature-label">অডিট লগ</span></button>
@@ -643,6 +645,19 @@ body.dashboard-initializing::before{content:"প্রশাসনিক পর�
     </div>
     <button class="btn btn-secondary mb-2" onclick="loadAdminRequests()"><i class="fas fa-rotate"></i> রিফ্রেশ</button>
     <div id="adminRequestsList">লোড হচ্ছে...</div>
+  </div>
+
+  <div class="tab-panel" id="panel-admin-password-reset">
+    <div class="section-title"><i class="fas fa-key"></i> সদস্যের পাসওয়ার্ড রিসেট</div>
+    <div class="alert alert-info">সদস্যের নাম, নিবন্ধন নম্বর, সদস্য আইডি অথবা মোবাইল নম্বর দিয়ে খুঁজে নতুন পাসওয়ার্ড নির্ধারণ করুন।</div>
+    <div class="card">
+      <h3 style="margin-top:0;color:#0e4d64">সদস্য খুঁজুন</h3>
+      <div class="grid-2">
+        <input id="adminPasswordResetSearchInput" placeholder="নাম / সদস্য নম্বর / আইডি / মোবাইল নম্বর" autocomplete="off">
+        <button class="btn" type="button" onclick="searchMembersForPasswordReset()"><i class="fas fa-search"></i> সদস্য খুঁজুন</button>
+      </div>
+      <div id="adminPasswordResetResults" class="mt-2"></div>
+    </div>
   </div>
 
   <div class="tab-panel" id="panel-admin-biodata">
@@ -1615,9 +1630,24 @@ async function searchAdminMembers() {
   if(error){el.innerHTML='<div class="alert alert-error">খোঁজা যায়নি: '+RH.esc(error.message)+'</div>';return;}
   if(!data?.length){el.innerHTML='<div class="alert alert-info">কোনো সদস্য পাওয়া যায়নি।</div>';return;}
   const marriageMap=await getAdminMarriageStatusMap(data.map(m=>m.id));
-  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>মোবাইল</th><th>জেলা</th><th>বিভাগ</th><th>অবস্থা</th><th>বিবাহের অবস্থা</th><th>বায়োডাটার তথ্য</th><th>কাজ</th></tr></thead><tbody>'+data.map(m=>{adminBiodataCache[m.id]=m;const married=marriageMap.get(m.id)===true;const fd=m.form_data&&typeof m.form_data==='object'?m.form_data:{};const details=Object.entries(fd).map(([k,v])=>'<div class="preview-row"><strong>'+RH.esc(k)+'</strong>: '+RH.esc(typeof v==='object'?JSON.stringify(v):String(v??''))+'</div>').join('');return '<tr><td>'+RH.esc(m.biodata_code||'—')+'</td><td>'+RH.esc(m.full_name||'নাম নেই')+'</td><td>'+RH.esc(m.phone||'—')+'</td><td>'+RH.esc(m.current_district||'—')+'</td><td>'+RH.esc(m.current_division||'—')+'</td><td>'+RH.esc(m.status||'—')+'</td><td>'+marriageStatusBadge(married)+'</td><td>'+(details?'<details><summary>তথ্য দেখুন</summary>'+details+'</details>':'—')+'</td><td><a href="#" class="table-action-link" onclick="printAdminBiodata(\''+m.id+'\');return false">A4 প্রিন্ট</a> <a href="#" class="table-action-link" onclick="setBiodataMarriageStatus(\''+m.id+'\','+(!married)+');return false">'+(married?'বিবাহ বাতিল':'বিবাহ সম্পন্ন')+'</a> '+(m.user_id?'<a href="#" class="table-action-link" onclick="resetMemberPassword(\''+m.user_id+'\\');return false">পাসওয়ার্ড রিসেট</a> ':'')+(['pending','approved'].includes(m.status)?'<a href="#" class="table-action-link danger" onclick="requestBiodataRevision(\''+m.id+'\');return false">সংশোধন</a>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>মোবাইল</th><th>জেলা</th><th>বিভাগ</th><th>অবস্থা</th><th>বিবাহের অবস্থা</th><th>বায়োডাটার তথ্য</th><th>কাজ</th></tr></thead><tbody>'+data.map(m=>{adminBiodataCache[m.id]=m;const married=marriageMap.get(m.id)===true;const fd=m.form_data&&typeof m.form_data==='object'?m.form_data:{};const details=Object.entries(fd).map(([k,v])=>'<div class="preview-row"><strong>'+RH.esc(k)+'</strong>: '+RH.esc(typeof v==='object'?JSON.stringify(v):String(v??''))+'</div>').join('');return '<tr><td>'+RH.esc(m.biodata_code||'—')+'</td><td>'+RH.esc(m.full_name||'নাম নেই')+'</td><td>'+RH.esc(m.phone||'—')+'</td><td>'+RH.esc(m.current_district||'—')+'</td><td>'+RH.esc(m.current_division||'—')+'</td><td>'+RH.esc(m.status||'—')+'</td><td>'+marriageStatusBadge(married)+'</td><td>'+(details?'<details><summary>তথ্য দেখুন</summary>'+details+'</details>':'—')+'</td><td><a href="#" class="table-action-link" onclick="printAdminBiodata(\''+m.id+'\');return false">A4 প্রিন্ট</a> <a href="#" class="table-action-link" onclick="setBiodataMarriageStatus(\''+m.id+'\','+(!married)+');return false">'+(married?'বিবাহ বাতিল':'বিবাহ সম্পন্ন')+'</a> ')+(['pending','approved'].includes(m.status)?'<a href="#" class="table-action-link danger" onclick="requestBiodataRevision(\''+m.id+'\');return false">সংশোধন</a>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 
+
+
+async function searchMembersForPasswordReset() {
+  if (!can('biodata.verify') && !can('biodata.view_all')) return RH.toast('অনুমতি নেই।', false);
+  const q=(document.getElementById('adminPasswordResetSearchInput')?.value||'').trim();
+  const el=document.getElementById('adminPasswordResetResults');
+  if(q.length<2){el.innerHTML='<div class="alert alert-info">কমপক্ষে ২ অক্ষর লিখুন।</div>';return;}
+  el.innerHTML='সদস্য খোঁজা হচ্ছে...';
+  const {data,error}=await sb.rpc('admin_search_biodata_members',{p_query:q});
+  if(error){el.innerHTML='<div class="alert alert-error">সদস্য খোঁজা যায়নি: '+RH.esc(error.message)+'</div>';return;}
+  const members=(data||[]).filter(m=>m.user_id);
+  if(!members.length){el.innerHTML='<div class="alert alert-info">কোনো সদস্য পাওয়া যায়নি।</div>';return;}
+  members.forEach(m=>adminBiodataCache[m.id]=m);
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>মোবাইল</th><th>কাজ</th></tr></thead><tbody>'+members.map(m=>'<tr><td>'+RH.esc(m.biodata_code||'—')+'</td><td>'+RH.esc(m.full_name||'নাম নেই')+'</td><td>'+RH.esc(m.phone||'—')+'</td><td><button type="button" class="btn btn-small" onclick="resetMemberPassword(\\''+m.user_id+'\\')"><i class="fas fa-key"></i> পাসওয়ার্ড রিসেট</button></td></tr>').join('')+'</tbody></table></div>';
+}
 
 async function resetMemberPassword(userId) {
   if (!can('biodata.verify') && !can('biodata.view_all')) return RH.toast('অনুমতি নেই।', false);
