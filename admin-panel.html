@@ -1529,9 +1529,7 @@ async function loadAdminBiodata(status = 'pending') {
     const cancel=canReview
       ? '<a href="#" class="table-action-link danger" onclick="reviewBiodata(\''+b.id+'\',\'rejected\');return false">বাতিল</a>'
       : '<span class="text-muted">—</span>';
-    const detailButton=details
-      ? '<details class="biodata-row-details"><summary class="biodata-detail-button">বিস্তারিত তথ্য দেখুন</summary>'+details+'</details>'
-      : '<span class="text-muted">তথ্য নেই</span>';
+    const detailButton='<a href="#" class="table-action-link" onclick="printAdminBiodata(\''+b.id+'\');return false">A4 রিভিউ দেখুন</a>';
     return '<tr><td><strong>'+RH.esc(b.biodata_code||'কোড নেই')+'</strong></td><td>'+RH.esc(b.full_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(typeLabel(b.applicant_type))+'</td><td>'+statusLabel+'</td><td>'+pdf+'</td><td>'+marriageDone+'</td><td>'+marriageCancel+'</td><td>'+approve+'</td><td>'+revision+'</td><td>'+cancel+'</td><td>'+detailButton+'</td></tr>';
   }).join('');
   el.innerHTML='<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>ধরন</th><th>অবস্থা</th><th>PDF ভিউ / প্রিন্ট</th><th>বিবাহ সম্পন্ন</th><th>বিবাহ সম্পন্ন বাতিল</th><th>অনুমোদন</th><th>সংশোধনে ফেরত</th><th>বাতিল</th><th>বিস্তারিত তথ্য দেখুন</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
@@ -1781,6 +1779,7 @@ async function toggleAdminActive(userId,active) {
 async function printAdminBiodata(id) {
   const record = adminBiodataCache[id];
   if (!record) return RH.toast('বায়োডাটার তথ্য তালিকায় পাওয়া যায়নি। সংশ্লিষ্ট বায়োডাটা তালিকা আবার খুলে প্রিন্ট করুন।', false);
+  popup.document.open();popup.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>A4 প্রিভিউ</title></head><body style="font-family:sans-serif;padding:24px">A4 প্রিভিউ প্রস্তুত হচ্ছে...</body></html>');popup.document.close();
   let payment=null;
   try {
     const result=await sb.from('payments').select('amount,payment_method,transaction_id,sender_number,status,admin_note,created_at,reviewed_at').eq('biodata_id',record.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
