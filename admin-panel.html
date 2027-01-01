@@ -1646,7 +1646,7 @@ async function searchMembersForPasswordReset() {
   const members=(data||[]).filter(m=>m.user_id);
   if(!members.length){el.innerHTML='<div class="alert alert-info">কোনো সদস্য পাওয়া যায়নি।</div>';return;}
   members.forEach(m=>adminBiodataCache[m.id]=m);
-  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>মোবাইল</th><th>কাজ</th></tr></thead><tbody>'+members.map(m=>'<tr><td>'+RH.esc(m.biodata_code||'—')+'</td><td>'+RH.esc(m.full_name||'নাম নেই')+'</td><td>'+RH.esc(m.phone||'—')+'</td><td><button type="button" class="btn btn-small" onclick="resetMemberPassword(\\''+m.user_id+'\\')"><i class="fas fa-key"></i> পাসওয়ার্ড রিসেট</button></td></tr>').join('')+'</tbody></table></div>';
+  el.innerHTML='<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>মোবাইল</th><th>কাজ</th></tr></thead><tbody>'+members.map(m=>'<tr><td>'+RH.esc(m.biodata_code||'—')+'</td><td>'+RH.esc(m.full_name||'নাম নেই')+'</td><td>'+RH.esc(m.phone||'—')+'</td><td><button type="button" class="btn btn-small" data-reset-user="'+RH.esc(m.user_id)+'"><i class="fas fa-key"></i> পাসওয়ার্ড রিসেট</button></td></tr>').join('')+'</tbody></table></div>';\n  el.querySelectorAll('[data-reset-user]').forEach(button=>button.addEventListener('click',()=>resetMemberPassword(button.dataset.resetUser)));
 }
 
 async function resetMemberPassword(userId) {
