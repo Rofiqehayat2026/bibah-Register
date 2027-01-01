@@ -1814,6 +1814,8 @@ async function toggleAdminActive(userId,active) {
 async function printAdminBiodata(id) {
   const record = adminBiodataCache[id];
   if (!record) return RH.toast('বায়োডাটার তথ্য তালিকায় পাওয়া যায়নি। সংশ্লিষ্ট বায়োডাটা তালিকা আবার খুলে প্রিন্ট করুন।', false);
+  const popup=window.open('','_blank');
+  if(!popup) return RH.toast('পপ-আপ ব্লক হয়েছে। এই সাইটের Pop-ups Allow করে আবার চেষ্টা করুন।',false);
   popup.document.open();popup.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>A4 প্রিভিউ</title></head><body style="font-family:sans-serif;padding:24px">A4 প্রিভিউ প্রস্তুত হচ্ছে...</body></html>');popup.document.close();
   let payment=null;
   try {
@@ -1898,8 +1900,6 @@ async function printAdminBiodata(id) {
     }).filter(Boolean).join('');
     return entries?`<section class="section"><h2>${esc(g.title)}</h2><div class="items">${entries}</div></section>`:'';
   }).join('');
-  const popup=window.open('','_blank');
-  if(!popup) return RH.toast('পপ-আপ ব্লক হয়েছে। এই সাইটের Pop-ups Allow করে আবার চেষ্টা করুন।',false);
   popup.document.open();
   popup.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(record.biodata_code||'বায়োডাটা')} - A4</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
