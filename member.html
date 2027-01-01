@@ -209,7 +209,22 @@ input:focus,select:focus,textarea:focus{border-color:#b9954d;box-shadow:0 0 0 3p
 }
 @media(prefers-reduced-motion:no-preference){.card,.candidate-card,.btn{transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease}}
 
-.member-own-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:13px 15px;background:#fff;border:1px solid #e3e9df;border-radius:12px}.member-own-sheet{background:#fff;border:1px solid #dce7df;border-radius:13px;padding:clamp(12px,2vw,22px)}.member-own-sheet>header{text-align:center;border-bottom:2px solid #c49a45;padding-bottom:12px;margin-bottom:14px}.member-own-sheet>header h2{font-size:1rem;color:#9a772f;margin:0}.member-own-sheet>header h1{font-size:1.35rem;color:#176b4b;margin:4px 0}.member-own-sheet>header p{margin:0;color:#687e72}.member-own-section{margin:0 0 14px;break-inside:avoid}.member-own-section h2{background:#176b4b;color:#fff;padding:8px 11px;font-size:1rem;margin:0}.member-own-section table{width:100%;border-collapse:collapse;table-layout:fixed}.member-own-section th,.member-own-section td{border:1px solid #cbd8ce;padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.member-own-section th{width:22%;background:#f2f6f1;color:#355b46}.member-own-section td{width:28%}@media(max-width:600px){.member-own-sheet{padding:9px}.member-own-section th,.member-own-section td{padding:6px;font-size:.82rem}.member-own-toolbar{align-items:flex-start}.member-own-toolbar .btn{width:100%}}@media print{.member-own-toolbar{display:none}}\n</style>
+.member-own-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:13px 15px;background:#fff;border:1px solid #e3e9df;border-radius:12px}.member-own-sheet{background:#fff;border:1px solid #dce7df;border-radius:13px;padding:clamp(12px,2vw,22px)}.member-own-sheet>header{text-align:center;border-bottom:2px solid #c49a45;padding-bottom:12px;margin-bottom:14px}.member-own-sheet>header h2{font-size:1rem;color:#9a772f;margin:0}.member-own-sheet>header h1{font-size:1.35rem;color:#176b4b;margin:4px 0}.member-own-sheet>header p{margin:0;color:#687e72}.member-own-section{margin:0 0 14px;break-inside:avoid}.member-own-section h2{background:#176b4b;color:#fff;padding:8px 11px;font-size:1rem;margin:0}.member-own-section table{width:100%;border-collapse:collapse;table-layout:fixed}.member-own-section th,.member-own-section td{border:1px solid #cbd8ce;padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.member-own-section th{width:22%;background:#f2f6f1;color:#355b46}.member-own-section td{width:28%}@media(max-width:600px){.member-own-sheet{padding:9px}.member-own-section th,.member-own-section td{padding:6px;font-size:.82rem}.member-own-toolbar{align-items:flex-start}.member-own-toolbar .btn{width:100%}}@media print{.member-own-toolbar{display:none}}\n
+.member-sidebar-profile{display:flex;align-items:center;gap:12px;margin:0 2px 15px;padding:13px 10px;border-bottom:1px solid rgba(226,199,139,.25);line-height:1}
+.member-sidebar-profile .member-avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#f5e5b7,#c49a45);color:#174531;font-size:1.35rem;font-weight:800;border:2px solid rgba(255,255,255,.75);box-shadow:0 3px 12px #0002}
+.member-sidebar-profile .member-avatar img{width:100%;height:100%;object-fit:cover}
+.member-sidebar-profile .member-identity{min-width:0;display:flex;flex-direction:column;gap:7px;color:#fff;line-height:1}
+.member-sidebar-profile .member-identity strong{font-size:.98rem;line-height:1;overflow-wrap:anywhere}
+.member-sidebar-profile .member-identity span{font-size:.78rem;color:#d7e6d9;line-height:1;overflow-wrap:anywhere}
+.member-payment-wrap{overflow-x:auto;border:1px solid #dce7df;border-radius:13px;background:#fff;-webkit-overflow-scrolling:touch}
+.member-payment-table{width:100%;min-width:760px;border-collapse:collapse;line-height:1.35;font-size:.9rem}
+.member-payment-table th,.member-payment-table td{padding:10px 11px;border:1px solid #dce7df;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.member-payment-table th{background:#f2f6ef;color:#355b46;font-weight:800}
+.member-payment-table tbody tr:nth-child(even){background:#fbfcf9}
+.member-payment-status{display:inline-block;padding:4px 8px;border-radius:20px;font-weight:700;font-size:.8rem}
+.member-payment-status.approved{background:#e4f4e9;color:#17603a}.member-payment-status.pending{background:#fff4d6;color:#805b00}.member-payment-status.rejected{background:#ffebea;color:#9b241b}
+@media(max-width:600px){.member-sidebar-profile{gap:9px;padding:11px 8px}.member-sidebar-profile .member-avatar{width:50px;height:50px;flex-basis:50px}.member-sidebar-profile .member-identity strong{font-size:.9rem}.member-sidebar-profile .member-identity span{font-size:.74rem}}
+</style>
 </head>
 <body class="member-page">
 <div class="container">
@@ -1676,15 +1691,17 @@ async function loadAuditLogs() {
     b.dataset.tab=id;b.innerHTML='<i class="fas '+ico+'"></i> '+label;
     nav.appendChild(b);
   });
+  const paymentNav=document.createElement('button');paymentNav.type='button';paymentNav.className='tab-btn role-member';paymentNav.dataset.tab='member-payments';paymentNav.innerHTML='<i class="fas fa-receipt"></i> পেমেন্ট তথ্য';nav.appendChild(paymentNav);
   const memberLauncher=document.createElement('section');
   memberLauncher.id='memberFeatureLauncher';
   memberLauncher.className='member-feature-launcher';
   memberLauncher.innerHTML='<h2 class="member-feature-heading"><i class="fas fa-th-large"></i> সকল ফিচার</h2><div class="member-feature-grid">'+[
-    ['my-biodata','fa-file-alt','আমার বায়োডাটা'],['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
+    ['my-biodata','fa-file-alt','আমার বায়োডাটা'],['member-payments','fa-receipt','পেমেন্ট তথ্য'],['browse','fa-users','প্রার্থী খুঁজুন'],['requests','fa-paper-plane','আমার অনুরোধ'],['approved','fa-eye','অনুমোদিত বায়োডাটা'],['saved','fa-bookmark','সংরক্ষিত বায়োডাটা'],['member-matches','fa-wand-magic-sparkles','স্মার্ট ম্যাচিং'],['member-compare','fa-scale-balanced','বায়োডাটা তুলনা'],['member-privacy','fa-user-lock','প্রাইভেসি সেটিংস'],['member-support','fa-headset','সহায়তা / অভিযোগ'],['account','fa-user-cog','আমার অ্যাকাউন্ট']
   ].map(([tab,ico,label])=>'<button type="button" class="member-feature-card" data-open-tab="'+tab+'" aria-label="'+label+'"><i class="fas '+ico+'"></i><span>'+label+'</span></button>').join('')+'</div>';
   document.getElementById('panel-home')?.prepend(memberLauncher);
   memberLauncher.querySelectorAll('[data-open-tab]').forEach(card=>card.addEventListener('click',()=>document.querySelector('#dashboardSidebar [data-tab="'+card.dataset.openTab+'"]')?.click()));
   const panels=[
+    ['member-payments','<div class="section-title"><i class="fas fa-receipt"></i> আমার পেমেন্ট তথ্য</div><p class="text-muted">আপনার বায়োডাটার সঙ্গে যুক্ত সব পেমেন্ট রেকর্ড নিচের টেবিলে দেখানো হবে।</p><div id="memberPaymentHistory">পেমেন্ট তথ্য লোড হচ্ছে...</div>'],
     ['member-matches','<div class="section-title"><i class="fas fa-wand-magic-sparkles"></i> আপনার পছন্দের সঙ্গে মিল থাকা প্রার্থী</div><p class="text-muted">বয়স, এলাকা, শিক্ষা, বৈবাহিক অবস্থা ও ভেরিফিকেশন বিবেচনায় মিলের স্কোর দেখানো হবে।</p><button class="btn btn-secondary mb-2" onclick="loadSmartMatches()">রিফ্রেশ</button><div id="smartMatchesList">লোড হচ্ছে...</div>'],
     ['member-compare','<div class="section-title"><i class="fas fa-scale-balanced"></i> বায়োডাটা তুলনা</div><p class="text-muted">স্মার্ট ম্যাচিং বা প্রার্থী তালিকা থেকে সর্বোচ্চ ৩টি প্রোফাইল তুলনার জন্য নির্বাচন করুন।</p><div id="compareSelection" class="alert alert-info">এখনো কোনো প্রোফাইল নির্বাচন করা হয়নি।</div><div id="compareResults"></div>'],
     ['member-privacy','<div class="section-title"><i class="fas fa-user-lock"></i> আমার প্রাইভেসি নিয়ন্ত্রণ</div><p class="text-muted">প্রাথমিক প্রোফাইলে কোন তথ্য দেখানো হবে এবং বিস্তারিত দেখার অনুরোধ গ্রহণ করবেন কি না নিয়ন্ত্রণ করুন।</p><div id="privacySettingsBox">লোড হচ্ছে...</div>'],
@@ -1705,6 +1722,7 @@ async function loadAuditLogs() {
       btn.classList.add('active');document.getElementById('panel-'+btn.dataset.tab)?.classList.add('active');
       if(typeof closeDashboardSidebar==='function')closeDashboardSidebar();
       if(btn.dataset.tab==='my-biodata')loadMemberOwnBiodata();
+      if(btn.dataset.tab==='member-payments')loadMemberPaymentHistory();
       if(btn.dataset.tab==='member-matches')loadSmartMatches();
       if(btn.dataset.tab==='member-compare')renderCompare();
       if(btn.dataset.tab==='member-privacy')loadPrivacySettings();
@@ -1714,6 +1732,21 @@ async function loadAuditLogs() {
     });
   });
   window.__compareBiodata=window.__compareBiodata||[];window.__smartMatchCache=window.__smartMatchCache||{};
+  function renderMemberSidebarProfile(){
+    if(!document.body.classList.contains('member-page'))return;
+    const sidebar=document.getElementById('dashboardSidebar'),brand=sidebar?.querySelector('.sidebar-brand');
+    if(!sidebar||!brand||sidebar.querySelector('.member-sidebar-profile'))return;
+    const name=currentProfile?.full_name||currentSession?.user?.user_metadata?.full_name||'সদস্য';
+    const phone=currentProfile?.phone||currentSession?.user?.phone||'মোবাইল নম্বর পাওয়া যায়নি';
+    const photo=currentProfile?.avatar_url||currentProfile?.photo_url||currentProfile?.profile_image_url||currentSession?.user?.user_metadata?.avatar_url||'';
+    const box=document.createElement('div');box.className='member-sidebar-profile';
+    box.innerHTML='<div class="member-avatar">'+(photo?'<img src="'+featureEscape(photo)+'" alt="সদস্যের ছবি">':featureEscape(String(name).trim().charAt(0)||'স'))+'</div><div class="member-identity"><strong>'+featureEscape(name)+'</strong><span>'+featureEscape(phone)+'</span><span id="memberSidebarCode">সদস্য আইডি লোড হচ্ছে...</span></div>';
+    brand.insertAdjacentElement('afterend',box);
+    sb.from('biodata_records').select('biodata_code').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(1).maybeSingle().then(({data,error})=>{
+      const code=document.getElementById('memberSidebarCode');if(code)code.textContent=error?'সদস্য আইডি পাওয়া যায়নি':'সদস্য আইডি: '+(data?.biodata_code||'তৈরি হয়নি');
+    }).catch(()=>{const code=document.getElementById('memberSidebarCode');if(code)code.textContent='সদস্য আইডি পাওয়া যায়নি';});
+  }
+  renderMemberSidebarProfile();
   window.addEventListener('load',()=>{
     if(document.body.classList.contains('member-page')){showAccessExpiryReminders().catch(console.warn);
       adminItems.forEach(([id])=>{const b=document.querySelector('[data-tab="'+id+'"]');if(b)b.classList.add('hidden');});
@@ -1722,6 +1755,25 @@ async function loadAuditLogs() {
     }
   });
 })();
+async function loadMemberPaymentHistory(){
+  const el=document.getElementById('memberPaymentHistory');if(!el||!currentSession?.user?.id)return;
+  el.innerHTML='পেমেন্ট তথ্য লোড হচ্ছে...';
+  const {data:records,error:recordError}=await sb.from('biodata_records').select('id,biodata_code,full_name').eq('user_id',currentSession.user.id).order('created_at',{ascending:false});
+  if(recordError){el.innerHTML='<div class="alert alert-error">বায়োডাটা তথ্য পাওয়া যায়নি: '+featureEscape(recordError.message)+'</div>';return;}
+  const ids=(records||[]).map(x=>x.id).filter(Boolean);
+  if(!ids.length){el.innerHTML='<div class="alert alert-info">আপনার কোনো বায়োডাটা নেই, তাই পেমেন্ট তথ্যও পাওয়া যায়নি।</div>';return;}
+  const {data:payments,error}=await sb.from('payments').select('*').in('biodata_id',ids).order('created_at',{ascending:false});
+  if(error){el.innerHTML='<div class="alert alert-error">পেমেন্ট তথ্য লোড করা যায়নি: '+featureEscape(error.message)+'</div>';return;}
+  if(!payments?.length){el.innerHTML='<div class="alert alert-info">এখনো কোনো পেমেন্ট রেকর্ড জমা হয়নি।</div>';return;}
+  const byId=Object.fromEntries(records.map(x=>[x.id,x]));
+  const method={bkash:'বিকাশ',nagad:'নগদ',rocket:'রকেট',bank:'ব্যাংক'};
+  const status={pending:'যাচাইয়ের অপেক্ষায়',approved:'অনুমোদিত',rejected:'বাতিল'};
+  const date=v=>v?new Date(v).toLocaleString('bn-BD'):'—';
+  el.innerHTML='<div class="member-payment-wrap"><table class="member-payment-table"><thead><tr><th>ক্রম</th><th>বায়োডাটা আইডি</th><th>পরিমাণ</th><th>মাধ্যম</th><th>প্রেরকের নম্বর</th><th>লেনদেন নম্বর</th><th>অবস্থা</th><th>জমার তারিখ</th><th>যাচাইয়ের তারিখ</th><th>মন্তব্য</th></tr></thead><tbody>'+payments.map((p,i)=>{
+    const b=byId[p.biodata_id]||{},st=p.status||'';
+    return '<tr><td>'+(i+1)+'</td><td>'+featureEscape(b.biodata_code||'—')+'</td><td>'+(p.amount!=null?'৳ '+Number(p.amount).toLocaleString('en-US'):'—')+'</td><td>'+featureEscape(method[p.payment_method]||p.payment_method||'—')+'</td><td>'+featureEscape(p.sender_number||'—')+'</td><td>'+featureEscape(p.transaction_id||'—')+'</td><td><span class="member-payment-status '+featureEscape(st)+'">'+featureEscape(status[st]||st||'—')+'</span></td><td>'+featureEscape(date(p.created_at))+'</td><td>'+featureEscape(date(p.reviewed_at))+'</td><td>'+featureEscape(p.admin_note||'—')+'</td></tr>';
+  }).join('')+'</tbody></table></div><p class="text-muted mt-1">মোট পেমেন্ট রেকর্ড: '+payments.length+'</p>';
+}
 function featureEscape(v){return (typeof RH!=='undefined'&&RH.esc)?RH.esc(v??'') : String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function addToCompareById(id){const b=window.__smartMatchCache?.[id];if(b)addToCompare(b);}
 function addToCompare(b){
