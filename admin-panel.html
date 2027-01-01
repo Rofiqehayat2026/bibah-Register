@@ -1817,6 +1817,7 @@ async function printAdminBiodata(id) {
   const popup=window.open('','_blank');
   if(!popup) return RH.toast('পপ-আপ ব্লক হয়েছে। এই সাইটের Pop-ups Allow করে আবার চেষ্টা করুন।',false);
   popup.document.open();popup.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>A4 প্রিভিউ</title></head><body style="font-family:sans-serif;padding:24px">A4 প্রিভিউ প্রস্তুত হচ্ছে...</body></html>');popup.document.close();
+  const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let payment=null;
   try {
     const result=await sb.from('payments').select('amount,payment_method,transaction_id,sender_number,status,admin_note,created_at,reviewed_at').eq('biodata_id',record.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
@@ -1863,7 +1864,6 @@ async function printAdminBiodata(id) {
     {title:'শিক্ষা ও অর্থনৈতিক তথ্য',keys:['educationType','educationQualifications','educationDetail','economicStatus','monthlyIncome','incomeSource']},
     {title:'বৈবাহিক অবস্থা, সন্তান ও প্রত্যাশা',keys:['groomMaritalStatus','brideMaritalStatus','childrenBoys','childrenGirls','prefAge','prefHeight','prefArea','prefEducation','extraRequirements']}
   ];
-  const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const show = v => Array.isArray(v) ? v.filter(Boolean).join(', ') : typeof v==='boolean' ? (v?'হ্যাঁ':'না') : String(v??'').trim();
   // Age is calculated for the print copy when it was not stored in form_data.
   if (!show(d.ageField) && (d.dob || record.dob)) {
