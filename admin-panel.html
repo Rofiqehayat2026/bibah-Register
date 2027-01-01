@@ -442,6 +442,11 @@ body.dashboard-initializing::before{content:"প্রশাসনিক পর�
 #panel-admin-biodata .card .muted-small,
 #panel-admin-biodata #adminMemberSearchInput,
 #panel-admin-biodata #adminMemberSearchInput::placeholder{line-height:1.0}
+
+/* প্রতিটি ফিচার থেকে ড্যাশবোর্ডে ফেরার সুবিধা */
+.dashboard-feature-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 15px;padding:9px 15px;border:1px solid #d6e5dc;border-radius:10px;background:#fff;color:#145a45;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(19,68,53,.05)}
+.dashboard-feature-back:hover{background:#eef7f1;border-color:#a9cdb8}
+.dashboard-feature-back i{font-size:.9rem}
 </style>
 </head>
 <body class="admin-page dashboard-initializing">
@@ -1026,6 +1031,27 @@ document.addEventListener('visibilitychange',()=>{
 
 function toggleDashboardSidebar(){document.body.classList.toggle('sidebar-open');}
 function closeDashboardSidebar(){document.body.classList.remove('sidebar-open');}
+function ensureDashboardFeatureBack(panel){
+  if(!panel||panel.id==='panel-home'||panel.id==='panel-admin-home'||panel.querySelector(':scope > .dashboard-feature-back'))return;
+  const back=document.createElement('button');back.type='button';back.className='dashboard-feature-back';
+  back.innerHTML='<i class="fas fa-arrow-left" aria-hidden="true"></i><span>ফিরে যান</span>';
+  back.addEventListener('click',()=>{
+    const home=document.querySelector('#dashboardSidebar .tab-btn[data-tab="admin-home"]:not(.hidden),#dashboardSidebar .tab-btn[data-tab="home"]:not(.hidden)');
+    if(home){home.click();return;}
+    document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+    const fallback=document.getElementById('panel-admin-home')||document.getElementById('panel-home');
+    fallback?.classList.add('active');
+  });
+  panel.insertBefore(back,panel.firstChild);
+}
+document.addEventListener('click',event=>{
+  const nav=event.target.closest('#dashboardSidebar .tab-btn[data-tab]');
+  if(!nav)return;
+  const panel=document.getElementById('panel-'+nav.dataset.tab);
+  if(panel)ensureDashboardFeatureBack(panel);
+});
+
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', async () => {
