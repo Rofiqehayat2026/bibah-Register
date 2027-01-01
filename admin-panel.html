@@ -1783,29 +1783,24 @@ function printAdminBiodata(id) {
   if (!record) return RH.toast('বায়োডাটার তথ্য তালিকায় পাওয়া যায়নি। সংশ্লিষ্ট বায়োডাটা তালিকা আবার খুলে প্রিন্ট করুন।', false);
   const d = record.form_data && typeof record.form_data === 'object' ? record.form_data : {};
   const labels = {
-    fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',nid:'NID',mobile:'মোবাইল',whatsapp:'WhatsApp',telegram:'Telegram',
-    currentThana:'থানা / উপজেলা',currentDistrict:'জেলা',currentDivision:'বিভাগ',currentUnion:'ইউনিয়ন / পৌরসভা',
-    currentVillage:'গ্রাম / মহল্লা',currentPostOffice:'ডাকঘর',currentWard:'ওয়ার্ড নং',permanentDistrict:'স্থায়ী জেলা',
-    guardianName:'অভিভাবকের নাম',guardianRelation:'সম্পর্ক',guardianPhone:'অভিভাবকের নম্বর',
-    height:'উচ্চতা',weight:'ওজন',complexion:'গায়ের রং',physicalProblem:'শারীরিক সমস্যা',physicalProblemDetail:'সমস্যার বিবরণ',
-    fatherName:'পিতার নাম',fatherJob:'পিতার পেশা',motherName:'মাতার নাম',motherJob:'মাতার পেশা',
-    brothers:'ভাই',sisters:'বোন',siblingPosition:'ভাই/বোনদের মধ্যে অবস্থান',
-    salah:'৫ ওয়াক্ত সালাত',parda:'পর্দা / দাড়ি',mahram:'মাহরাম',avoidHaram:'হারাম বর্জন',
-    ownDeeniDetail:'নিজের দ্বীনি অবস্থা',mazhab:'মাযহাব',educationType:'শিক্ষার ধরন',
-    educationQualifications:'নির্বাচিত শিক্ষাগত যোগ্যতা',educationDetail:'অতিরিক্ত শিক্ষাগত বিবরণ',economicStatus:'অর্থনৈতিক অবস্থা',monthlyIncome:'মাসিক আয় (টাকা)',incomeSource:'আয়ের উৎস',
-    groomMaritalStatus:'পাত্রের বৈবাহিক অবস্থা',brideMaritalStatus:'পাত্রীর বৈবাহিক অবস্থা',
-    prefAge:'প্রত্যাশিত বয়স',prefAgeFrom:'প্রত্যাশিত বয়স (সর্বনিম্ন)',prefAgeTo:'প্রত্যাশিত বয়স (সর্বোচ্চ)',
-    prefHeight:'প্রত্যাশিত উচ্চতা',prefHeightFrom:'প্রত্যাশিত উচ্চতা (সর্বনিম্ন)',prefHeightTo:'প্রত্যাশিত উচ্চতা (সর্বোচ্চ)',
-    prefArea:'পছন্দের এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদ'
+    applicantType:'সদস্যের ধরন',fullName:'পূর্ণ নাম',dob:'জন্ম তারিখ',ageField:'বয়স',nid:'জাতীয় পরিচয়পত্র',mobile:'মোবাইল',whatsapp:'WhatsApp',alternatePhone:'বিকল্প মোবাইল',
+    currentVillage:'বর্তমান গ্রাম / বাড়ি / রোড',currentPostOffice:'বর্তমান ডাকঘর',currentUnion:'বর্তমান ইউনিয়ন / পৌরসভা',currentWard:'বর্তমান ওয়ার্ড',currentThana:'বর্তমান থানা / উপজেলা',currentDistrict:'বর্তমান জেলা',currentDivision:'বর্তমান বিভাগ',
+    permanentVillage:'স্থায়ী গ্রাম / বাড়ি / রোড',permanentPostOffice:'স্থায়ী ডাকঘর',permanentUnion:'স্থায়ী ইউনিয়ন / পৌরসভা',permanentWard:'স্থায়ী ওয়ার্ড',permanentThana:'স্থায়ী থানা / উপজেলা',permanentDistrict:'স্থায়ী জেলা',permanentDivision:'স্থায়ী বিভাগ',
+    guardianName:'অভিভাবকের নাম',guardianRelation:'সম্পর্ক',guardianPhone:'অভিভাবকের মোবাইল',height:'উচ্চতা',weight:'ওজন',complexion:'গায়ের রং',physicalProblem:'দীর্ঘস্থায়ী অসুস্থতা / শারীরিক সমস্যা',physicalProblemDetail:'শারীরিক সমস্যার বিবরণ',
+    fatherName:'পিতার নাম',fatherJob:'পিতার পেশা',motherName:'মাতার নাম',motherJob:'মাতার পেশা',brothers:'ভাই',brotherProfession:'ভাইদের পেশা',sisters:'বোন',sisterProfession:'বোনদের পেশা',siblingPosition:'ভাই/বোনদের মধ্যে অবস্থান',
+    salah:'৫ ওয়াক্ত সালাত',parda:'পর্দা / দাড়ি',pardaDetail:'পর্দা / দাড়ির বিবরণ',mahram:'মাহরাম',avoidHaram:'হারাম বর্জন',ownDeeniDetail:'নিজের দ্বীনি অবস্থা',mazhab:'ফিকহ অনুসরণ',fiqhDetail:'ফিকহ অনুসরণের বিবরণ',
+    educationType:'শিক্ষার ধরন',educationQualifications:'শিক্ষাগত যোগ্যতা',educationDetail:'অতিরিক্ত শিক্ষাগত বিবরণ',economicStatus:'অর্থনৈতিক অবস্থা',monthlyIncome:'মাসিক আয় (টাকা)',incomeSource:'আয়ের উৎস',
+    groomMaritalStatus:'পাত্রের বৈবাহিক অবস্থা',brideMaritalStatus:'পাত্রীর বৈবাহিক অবস্থা',childrenBoys:'ছেলের সংখ্যা',childrenGirls:'মেয়ের সংখ্যা',prefAge:'প্রত্যাশিত বয়স',prefHeight:'প্রত্যাশিত উচ্চতা',prefArea:'প্রত্যাশিত এলাকা',prefEducation:'প্রত্যাশিত শিক্ষা',extraRequirements:'অতিরিক্ত চাহিদা'
   };
   const groups = [
-    {title:'ব্যক্তিগত পরিচিতি ও যোগাযোগ',keys:['dob','mobile','whatsapp','telegram','nid']},
-    {title:'ঠিকানা ও অভিভাবক',keys:['currentVillage','currentPostOffice','currentUnion','currentWard','currentThana','currentDistrict','currentDivision','permanentDistrict','guardianName','guardianRelation','guardianPhone']},
-    {title:'শারীরিক তথ্য',keys:['height','weight','complexion','physicalProblem','physicalProblemDetail']},
-    {title:'পারিবারিক তথ্য',keys:['fatherName','fatherJob','motherName','motherJob','brothers','sisters','siblingPosition']},
-    {title:'দ্বীনি অবস্থা',keys:['salah','parda','mahram','avoidHaram','ownDeeniDetail','mazhab']},
-    {title:'শিক্ষা ও অর্থনৈতিক অবস্থা',keys:['educationType','educationDetail','economicStatus','monthlyIncome','incomeSource']},
-    {title:'বৈবাহিক অবস্থা ও জীবনসঙ্গীর চাহিদা',keys:['groomMaritalStatus','brideMaritalStatus','prefAge','prefAgeFrom','prefAgeTo','prefHeight','prefHeightFrom','prefHeightTo','prefArea','prefEducation','extraRequirements']}
+    {title:'ব্যক্তিগত পরিচিতি ও যোগাযোগ',keys:['dob','ageField','nid','mobile','whatsapp','alternatePhone']},
+    {title:'বর্তমান ঠিকানা',keys:['currentVillage','currentPostOffice','currentUnion','currentWard','currentThana','currentDistrict','currentDivision']},
+    {title:'স্থায়ী ঠিকানা',keys:['permanentVillage','permanentPostOffice','permanentUnion','permanentWard','permanentThana','permanentDistrict','permanentDivision']},
+    {title:'অভিভাবক ও শারীরিক তথ্য',keys:['guardianName','guardianRelation','guardianPhone','height','weight','complexion','physicalProblem','physicalProblemDetail']},
+    {title:'পারিবারিক তথ্য',keys:['fatherName','fatherJob','motherName','motherJob','brothers','brotherProfession','sisters','sisterProfession','siblingPosition']},
+    {title:'দ্বীনি অবস্থা',keys:['salah','parda','pardaDetail','mahram','avoidHaram','ownDeeniDetail','mazhab','fiqhDetail']},
+    {title:'শিক্ষা ও অর্থনৈতিক তথ্য',keys:['educationType','educationQualifications','educationDetail','economicStatus','monthlyIncome','incomeSource']},
+    {title:'বৈবাহিক অবস্থা, সন্তান ও প্রত্যাশা',keys:['groomMaritalStatus','brideMaritalStatus','childrenBoys','childrenGirls','prefAge','prefHeight','prefArea','prefEducation','extraRequirements']}
   ];
   const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const show = v => Array.isArray(v) ? v.filter(Boolean).join(', ') : typeof v==='boolean' ? (v?'হ্যাঁ':'না') : String(v??'').trim();
@@ -1817,9 +1812,12 @@ function printAdminBiodata(id) {
     const entries=g.keys.map(k=>{
       let v=d[k];
       if(k==='dob') v=v||record.dob;
+      if(k==='fullName') v=v||record.full_name;
+      if(k==='applicantType') v=v||record.applicant_type;
       if(k==='currentDistrict') v=v||record.current_district;
       if(k==='currentDivision') v=v||record.current_division;
       if(k==='permanentDistrict') v=v||record.permanent_district;
+      if(k==='permanentDivision') v=v||record.permanent_division;
       if(k==='groomMaritalStatus'||k==='brideMaritalStatus') v=v||record.marital_status;
       const value=show(v); if(!value) return '';
       const wide=['ownDeeniDetail','educationDetail','incomeSource','physicalProblemDetail','extraRequirements'].includes(k) || value.length>65;
