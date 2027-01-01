@@ -1532,7 +1532,7 @@ async function loadAdminBiodata(status = 'pending') {
     const detailButton='<a href="#" class="table-action-link" onclick="printAdminBiodata(\''+b.id+'\');return false">A4 রিভিউ দেখুন</a>';
     return '<tr><td><strong>'+RH.esc(b.biodata_code||'কোড নেই')+'</strong></td><td>'+RH.esc(b.full_name||'নাম পাওয়া যায়নি')+'</td><td>'+RH.esc(typeLabel(b.applicant_type))+'</td><td>'+statusLabel+'</td><td>'+pdf+'</td><td>'+marriageDone+'</td><td>'+marriageCancel+'</td><td>'+approve+'</td><td>'+revision+'</td><td>'+cancel+'</td><td>'+detailButton+'</td></tr>';
   }).join('');
-  el.innerHTML='<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>ধরন</th><th>অবস্থা</th><th>PDF ভিউ / প্রিন্ট</th><th>বিবাহ সম্পন্ন</th><th>বিবাহ সম্পন্ন বাতিল</th><th>অনুমোদন</th><th>সংশোধনে ফেরত</th><th>বাতিল</th><th>বিস্তারিত তথ্য দেখুন</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  el.innerHTML='<div class="admin-biodata-table-wrap"><table class="admin-biodata-table"><thead><tr><th>সদস্য আইডি</th><th>নাম</th><th>ধরন</th><th>অবস্থা</th><th>PDF ভিউ / প্রিন্ট</th><th>বিবাহ সম্পন্ন</th><th>বিবাহ সম্পন্ন বাতিল</th><th>অনুমোদন</th><th>সংশোধনে ফেরত</th><th>বাতিল</th><th>A4 রিভিউ</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 async function getAdminMarriageStatusMap(ids){
   const unique=[...new Set((ids||[]).filter(Boolean))];
