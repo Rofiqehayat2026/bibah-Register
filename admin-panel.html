@@ -421,13 +421,16 @@ body.admin-page .admin-table th{background:linear-gradient(180deg,#edf4ed,#e4eee
 body.admin-page .btn{box-shadow:0 4px 9px rgba(20,82,57,.13);transition:transform .16s ease,box-shadow .16s ease}
 body.admin-page .btn:hover{transform:translateY(-2px);box-shadow:0 7px 14px rgba(20,82,57,.18)}
 @media(prefers-reduced-motion:reduce){body.admin-page .summary-card,body.admin-page .smart-card,body.admin-page .card,body.admin-page .candidate-card,body.admin-page .access-card,body.admin-page .btn{transition:none}}
+/* Prevent the member-style default markup from flashing before admin role verification. */
+body.dashboard-initializing .container{visibility:hidden}
+body.dashboard-initializing::before{content:"প্রশাসনিক পরিচয় যাচাই হচ্ছে...";position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#f4f7f2,#edf3ef);color:#176b4b;font:700 1rem 'Hind Siliguri','Noto Sans Bengali',sans-serif}
 </style>
 </head>
-<body class="admin-page">
+<body class="admin-page dashboard-initializing">
 <div class="container">
   <div class="header-bar">
     <button class="dashboard-menu-toggle" type="button" onclick="toggleDashboardSidebar()" aria-label="মেনু খুলুন"><i class="fas fa-bars"></i> মেনু</button>
-    <h1 id="dashboardHeading"><i class="fas fa-user-circle"></i> আমার ড্যাশবোর্ড</h1>
+    <h1 id="dashboardHeading"><i class="fas fa-user-shield"></i> প্রশাসনিক ড্যাশবোর্ড</h1>
     <div id="dashboardClock" class="dashboard-clock" aria-live="off"><strong id="clockTime">--:--:--</strong><small id="clockDate">তারিখ লোড হচ্ছে...</small></div>
     <div class="header-actions">
       <a class="header-action-link" href="index.html"><i class="fas fa-home"></i> মূল পেজ</a>
@@ -843,6 +846,7 @@ async function loadAdminSummary(){
   if(pageName==='admin-panel.html' && currentRole==='member'){location.replace('member.html');return;}
   document.body.classList.toggle('member-page',pageName==='member.html');
   document.body.classList.toggle('admin-page',pageName==='admin-panel.html');
+  document.body.classList.remove('dashboard-initializing');
   await recordSecurityEventOnce('login', {device: navigator.userAgent});
 
   if (currentRole === 'member') {
