@@ -508,9 +508,13 @@ setInterval(updateDashboardClock,1000);
   const pageName=location.pathname.split('/').pop().toLowerCase();
   if(pageName==='member.html' && currentRole!=='member'){location.replace('admin-panel.html');return;}
   if(pageName==='admin-panel.html' && currentRole==='member'){location.replace('member.html');return;}
-  document.body.classList.toggle('member-page',pageName==='member.html');
-  document.body.classList.toggle('admin-page',pageName==='admin-panel.html');
-  if(pageName==='member.html')window.renderMemberSidebarProfile?.();
+  // URL rewrite বা extension ছাড়া route হলেও role অনুযায়ী সঠিক sidebar profile চালু রাখুন।
+  document.body.classList.toggle('member-page',currentRole==='member');
+  document.body.classList.toggle('admin-page',currentRole!=='member');
+  if(currentRole==='member'){
+    window.renderMemberSidebarProfile?.();
+    requestAnimationFrame(()=>window.renderMemberSidebarProfile?.());
+  }
   await recordSecurityEventOnce('login', {device: navigator.userAgent.slice(0,240)});
   await loadSecurityHistory();
 
@@ -1828,21 +1832,22 @@ async function loadAuditLogs() {
   function renderMemberSidebarProfile(){
     if(!document.body.classList.contains('member-page'))return;
     const sidebar=document.getElementById('dashboardSidebar'),brand=sidebar?.querySelector('.sidebar-brand');
-    if(!sidebar||!brand||sidebar.querySelector('.member-sidebar-profile'))return;
+    if(!sidebar||!brand)return;
+    const existing=sidebar.querySelector('.member-sidebar-profile');
     const name=currentProfile?.full_name||currentSession?.user?.user_metadata?.full_name||'সদস্য';
     const phone=currentProfile?.phone||currentSession?.user?.phone||'মোবাইল নম্বর পাওয়া যায়নি';
     const photo=currentProfile?.avatar_url||currentProfile?.photo_url||currentProfile?.profile_image_url||currentSession?.user?.user_metadata?.avatar_url||'';
-    const box=document.createElement('div');box.className='member-sidebar-profile';
-    box.innerHTML='<div class="member-avatar">'+(photo?'<img src="'+featureEscape(photo)+'" alt="সদস্যের ছবি">':featureEscape(String(name).trim().charAt(0)||'স'))+'</div><div class="member-identity"><strong>'+featureEscape(name)+'</strong><span>'+featureEscape(phone)+'</span><span id="memberSidebarCode">সদস্য আইডি লোড হচ্ছে...</span></div>';
-    brand.insertAdjacentElement('afterend',box);
+    const box=existing||document.createElement('div');box.className='member-sidebar-profile';
+    box.innerHTML='<div class="member-avatar">'+(photo?'<img src="'+featureEscape(photo)+'" alt="সদস্যের ছবি">':'<span aria-label="প্রোফাইল ছবি">'+featureEscape(String(name).trim().charAt(0)||'স')+'</span>')+'</div><div class="member-identity"><strong>'+featureEscape(name)+'</strong><span><i class="fas fa-id-card"></i> <span id="memberSidebarCode">সদস্য আইডি লোড হচ্ছে...</span></span><span><i class="fas fa-phone"></i> '+featureEscape(phone)+'</span></div>';
+    if(!existing)brand.insertAdjacentElement('afterend',box);
     sb.from('biodata_records').select('biodata_code').eq('user_id',currentSession.user.id).order('created_at',{ascending:false}).limit(1).maybeSingle().then(({data,error})=>{
-      const code=document.getElementById('memberSidebarCode');if(code)code.textContent=error?'সদস্য আইডি পাওয়া যায়নি':'সদস্য আইডি: '+(data?.biodata_code||'তৈরি হয়নি');
-    }).catch(()=>{const code=document.getElementById('memberSidebarCode');if(code)code.textContent='সদস্য আইডি পাওয়া যায়নি';});
+      const code=sidebar.querySelector('#memberSidebarCode');if(code)code.textContent=error?'আইডি পাওয়া যায়নি':(data?.biodata_code||'তৈরি হয়নি');
+    }).catch(()=>{const code=sidebar.querySelector('#memberSidebarCode');if(code)code.textContent='আইডি পাওয়া যায়নি';});
   }
   window.renderMemberSidebarProfile=renderMemberSidebarProfile;
   renderMemberSidebarProfile();
   window.addEventListener('load',()=>{
-    if(document.body.classList.contains('member-page')){showAccessExpiryReminders().catch(console.warn);
+    if(document.body.classList.contains('member-page')){renderMemberSidebarProfile();showAccessExpiryReminders().catch(console.warn);
       adminItems.forEach(([id])=>{const b=document.querySelector('[data-tab="'+id+'"]');if(b)b.classList.add('hidden');});
     }else{
       memberItems.forEach(([id])=>{const b=document.querySelector('[data-tab="'+id+'"]');if(b)b.classList.add('hidden');});
