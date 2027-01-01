@@ -1842,6 +1842,25 @@ function printAdminBiodata(id) {
     .items{grid-template-columns:1fr 1fr!important}
   }
 
+
+/* Table actions appear as clean inline text links, while retaining button accessibility and handlers. */
+.admin-table td button,
+.admin-biodata-table td button{
+  display:inline!important;min-height:0!important;margin:2px 7px 2px 0!important;padding:2px 0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:#176b4b!important;font:inherit!important;font-size:.9em!important;font-weight:700!important;
+  line-height:1.5!important;text-decoration:underline;text-decoration-thickness:1px;
+  text-underline-offset:3px;white-space:normal!important;cursor:pointer;
+}
+.admin-table td button:hover,.admin-table td button:focus-visible,
+.admin-biodata-table td button:hover,.admin-biodata-table td button:focus-visible{
+  color:#0d4933!important;background:transparent!important;outline:2px solid #c7a45e!important;outline-offset:2px;
+}
+.admin-table td button.btn-danger,.admin-table td button.btn-warning,
+.admin-biodata-table td button.btn-danger,.admin-biodata-table td button.btn-warning{
+  color:#9a5a19!important;
+}
+.admin-table td button.admin-print-btn,.admin-biodata-table td button.admin-print-btn{color:#176b4b!important}
 </style></head><body><div class="toolbar"><span>বায়োডাটা প্রিন্ট প্রিভিউ · A4 এক পৃষ্ঠা</span><button onclick="window.print()">▤ প্রিন্ট / PDF সংরক্ষণ</button></div>
   <main class="sheet"><div class="topline"></div><header class="brand"><div class="small">বিবাহের উদ্দেশ্যে পরিচিতি</div><h1>রফিকে হায়াত</h1><div class="slogan">“জান্নাতের পথে সাথীর সন্ধানে...”</div></header>
   <div class="identity"><div><div class="type">${esc(typeMap[record.applicant_type]||record.applicant_type||'বায়োডাটা')}</div><div class="name">${esc(record.full_name||d.fullName||'নাম উল্লেখ নেই')}</div></div><div class="code">বায়োডাটা আইডি<strong>${esc(record.biodata_code||'—')}</strong></div></div>
